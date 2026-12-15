@@ -55,4 +55,5 @@ Honest note: the app cannot notify you while closed, and quick-add durations are
 
 ---
 
+تحديث: أُضيفت لوحة متابعة بارزة بمؤشرات ورسوم حقيقية وسجل نشاطات، مع تصميم حديث وحركات متحركة — Update: added a prominent dashboard with real indicators, charts and an activity log, plus a modern animated design.
 **الاعتماد / Credit: المبرمج مرتضى · Programmer Mortada**

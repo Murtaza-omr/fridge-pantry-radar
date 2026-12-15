@@ -3,101 +3,385 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b3d2e">
+<meta name="theme-color" content="#07332a">
 <title>رادار الثلاجة والمخزن | Fridge &amp; Pantry Radar</title>
 <meta name="description" content="Track fridge, freezer and pantry food, expiry dates and shopping list. Bilingual Arabic/English. By Programmer Mortada.">
 <style>
-:root{--bg:#eef6f1;--card:#ffffff;--ink:#123528;--muted:#5b7267;--line:#d8e8de;--brand:#0e7a55;--brand2:#0b3d2e;--amber:#b45309;--amber-bg:#fef3c7;--red:#b91c1c;--red-bg:#fee2e2;--green-bg:#dcfce7;--radius:18px;--shadow:0 10px 30px rgba(11,61,46,.10)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#dff0e6,var(--bg) 320px);color:var(--ink);line-height:1.55}
-.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 48px}
-header{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:18px 4px 10px}
-h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.2;color:var(--brand2)}
+:root{
+  --ink:#0c2b23;--muted:#557065;--line:rgba(10,90,66,.14);
+  --brand:#0a8a5f;--brand2:#07332a;--teal:#0aa5a0;--sky:#2f9be8;--lime:#84cc16;
+  --amber:#b45309;--amber-bg:#fef3c7;--red:#dc2626;--red-bg:#fee2e2;--green-bg:#dcfce7;
+  --glass:rgba(255,255,255,.72);--glass2:rgba(255,255,255,.88);
+  --radius:22px;--shadow:0 18px 44px rgba(7,51,42,.13),0 2px 8px rgba(7,51,42,.06);
+  --ease:cubic-bezier(.22,.9,.28,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.55;background:linear-gradient(160deg,#e6f7ee 0%,#eef9f4 42%,#e8f4fb 100%);min-height:100vh;overflow-x:hidden}
+/* animated aurora / gradient mesh backdrop (transform-only drift) */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+.aurora i:nth-child(1){width:56vmax;height:56vmax;top:-22vmax;inset-inline-start:-14vmax;background:radial-gradient(circle,#6ee7b7,transparent 65%);animation:drift1 26s ease-in-out infinite alternate}
+.aurora i:nth-child(2){width:48vmax;height:48vmax;top:6vmax;inset-inline-end:-18vmax;background:radial-gradient(circle,#7dd3fc,transparent 65%);animation:drift2 32s ease-in-out infinite alternate}
+.aurora i:nth-child(3){width:42vmax;height:42vmax;bottom:-20vmax;inset-inline-start:22vw;background:radial-gradient(circle,#fde68a,transparent 65%);opacity:.4;animation:drift1 38s ease-in-out infinite alternate-reverse}
+@keyframes drift1{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vmax,4vmax,0) scale(1.15)}}
+@keyframes drift2{from{transform:translate3d(0,0,0) scale(1.1)}to{transform:translate3d(-5vmax,6vmax,0) scale(.95)}}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 14px 48px;width:100%}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.reveal{animation:rise .65s var(--ease) both;animation-delay:var(--d,0ms)}
+header{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:14px 4px 12px}
+.brand{display:flex;gap:14px;align-items:flex-start;min-width:0}
+.logo{flex:0 0 auto;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--brand),var(--teal) 60%,var(--sky));box-shadow:0 12px 26px rgba(10,138,95,.35)}
+.logo svg{width:32px;height:32px}
+.logo:hover svg{animation:wiggle .6s var(--ease)}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}60%{transform:rotate(6deg)}}
+h1{margin:0;font-size:clamp(25px,5vw,40px);line-height:1.18;letter-spacing:-.02em;color:var(--brand2)}
 .sub{margin:6px 0 0;color:var(--muted);max-width:640px}
-.credit{margin-top:8px;font-weight:700;color:var(--brand)}
-.lang-btn{flex:0 0 auto;border:2px solid var(--brand);background:#fff;color:var(--brand2);border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font-size:15px}
-.lang-btn:hover{background:var(--green-bg)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
-.stat b{display:block;font-size:26px;line-height:1.1}
-.stat span{color:var(--muted);font-size:13px}
+.credit{margin-top:8px;font-weight:800;color:var(--brand)}
+.lang-btn{flex:0 0 auto;border:1.5px solid rgba(10,138,95,.4);background:var(--glass2);backdrop-filter:blur(10px);color:var(--brand2);border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font-size:15px;transition:transform .2s var(--ease),background .2s}
+.lang-btn:hover{background:var(--green-bg);transform:translateY(-1px)}
+.lang-btn:active{transform:scale(.96)}
+/* ---------- glass panels ---------- */
+.glass{background:var(--glass);backdrop-filter:blur(16px) saturate(1.35);-webkit-backdrop-filter:blur(16px) saturate(1.35);border:1px solid rgba(255,255,255,.75);box-shadow:var(--shadow);border-radius:var(--radius)}
+.card{padding:20px;margin-bottom:14px}
+.card h2,.dash h2{margin:0;font-size:20px;letter-spacing:-.01em;color:var(--brand2);display:flex;align-items:center;gap:9px}
+.card h2{margin-bottom:12px}
+.h2icon{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;background:linear-gradient(140deg,var(--brand),var(--teal));position:relative}
+.h2icon svg{width:19px;height:19px}
+.h2icon.sky{background:linear-gradient(140deg,var(--sky),var(--teal))}
+.h2icon.amber{background:linear-gradient(140deg,#f59e0b,#f97316)}
+/* ---------- dashboard ---------- */
+.dash{padding:20px;margin:8px 0 14px;position:relative;overflow:hidden}
+.dash::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--lime),var(--brand),var(--teal),var(--sky))}
+.dash-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.dash-sub{margin:4px 0 0;color:var(--muted);font-size:13.5px}
+.bell-wrap{position:relative;flex:0 0 auto;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--line);color:var(--brand2)}
+.bell-wrap svg{width:24px;height:24px;transform-origin:50% 12%}
+.bell-wrap.shake{color:var(--red);border-color:#fca5a5;background:#fff5f5}
+.bell-wrap.shake svg{animation:bellshake 1.6s var(--ease) infinite}
+@keyframes bellshake{0%,55%,100%{transform:rotate(0)}8%{transform:rotate(16deg)}18%{transform:rotate(-13deg)}28%{transform:rotate(9deg)}38%{transform:rotate(-6deg)}46%{transform:rotate(3deg)}}
+.badge-dot{position:absolute;top:-6px;inset-inline-end:-6px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;box-shadow:0 4px 10px rgba(220,38,38,.4)}
+.badge-dot[hidden]{display:none}
+.dash-top{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:stretch}
+/* radar hero */
+.radar-panel{border-radius:18px;padding:16px;color:#eafff5;background:radial-gradient(120% 130% at 20% 0%,#0d6e52 0%,#07332a 62%);position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px}
+.radar{position:relative;width:168px;height:168px;flex:0 0 auto}
+.radar .ring{position:absolute;border:1.5px solid rgba(110,231,183,.4);border-radius:50%}
+.radar .ring.r1{inset:0}.radar .ring.r2{inset:21%}.radar .ring.r3{inset:38%}
+.radar .cross{position:absolute;background:rgba(110,231,183,.25)}
+.radar .cross.h{left:0;right:0;top:50%;height:1px}.radar .cross.v{top:0;bottom:0;left:50%;width:1px}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(52,255,170,.55),rgba(52,255,170,.12) 70deg,transparent 110deg);animation:sweep 5.5s linear infinite;will-change:transform}
+@keyframes sweep{to{transform:rotate(360deg)}}
+.radar .hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff}
+.radar .hub svg{width:24px;height:24px}
+.blip{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);animation:blip 1.8s ease-out infinite}
+.blip.soon{background:#fbbf24;box-shadow:0 0 0 0 rgba(251,191,36,.55)}
+.blip.expired{background:#f87171;box-shadow:0 0 0 0 rgba(248,113,113,.55)}
+@keyframes blip{0%{opacity:1}70%{opacity:.55}100%{opacity:1}}
+.radar-caption{margin:0;text-align:center;font-size:13.5px;font-weight:700;color:#c9f5e0}
+/* KPI cards */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.stat{background:var(--glass2);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:14px;box-shadow:0 8px 22px rgba(7,51,42,.08);transition:transform .25s var(--ease);min-width:0}
+.stat:hover{transform:translateY(-3px)}
+.stat .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.stat .kpi-icon{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--green-bg);color:var(--brand2);position:relative;flex:0 0 auto}
+.stat .kpi-icon svg{width:18px;height:18px}
+.stat.warn .kpi-icon{background:var(--amber-bg);color:var(--amber)}
+.stat.bad .kpi-icon{background:var(--red-bg);color:var(--red)}
+.stat.sky .kpi-icon{background:#e0f2fe;color:#0369a1}
+.stat b{display:block;font-size:29px;line-height:1.15;margin-top:7px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat span.lbl{color:var(--muted);font-size:12.5px;display:block}
 .stat.warn b{color:var(--amber)}.stat.bad b{color:var(--red)}
-.alert{display:none;border-radius:var(--radius);padding:13px 16px;margin:0 0 14px;font-weight:700}
-.alert.show{display:block}.alert.amber{background:var(--amber-bg);color:#78350f;border:1px solid #fcd34d}
+.cart-badge{position:absolute;top:-7px;inset-inline-end:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--sky);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center}
+.cart-badge[hidden]{display:none}
+@keyframes cartpulse{0%{transform:scale(1)}35%{transform:scale(1.45)}70%{transform:scale(.9)}100%{transform:scale(1)}}
+.pulse{animation:cartpulse .55s var(--ease)}
+@keyframes iconpop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(-6deg)}100%{transform:scale(1)}}
+.pop svg{animation:iconpop .5s var(--ease)}
+/* charts */
+.charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:11px}
+.panel{background:var(--glass2);border:1px solid rgba(255,255,255,.8);border-radius:18px;padding:15px;box-shadow:0 8px 22px rgba(7,51,42,.07);min-width:0}
+.panel h3{margin:0 0 12px;font-size:14.5px;color:var(--brand2);display:flex;align-items:center;gap:7px}
+.panel h3 svg{width:17px;height:17px;color:var(--brand)}
+.loc-row{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:9px;padding:6px 0}
+.loc-name{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;min-width:0}
+.loc-name svg{width:18px;height:18px;flex:0 0 auto;color:var(--brand)}
+.loc-row:hover .loc-name svg{animation:wiggle .55s var(--ease)}
+.loc-row .snow{animation:spinslow 14s linear infinite}
+@keyframes spinslow{to{transform:rotate(360deg)}}
+.bar{height:11px;border-radius:999px;background:rgba(10,90,66,.1);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;transform:scaleX(0);transition:transform .8s var(--ease);will-change:transform}
+[dir="ltr"] .bar i{transform-origin:left center}
+[dir="rtl"] .bar i{transform-origin:right center}
+.bar i.fridge{background:linear-gradient(90deg,var(--brand),var(--teal))}
+.bar i.freezer{background:linear-gradient(90deg,var(--sky),#67e8f9)}
+.bar i.pantry{background:linear-gradient(90deg,#f59e0b,var(--lime))}
+.loc-num{font-weight:800;font-variant-numeric:tabular-nums;font-size:13.5px;white-space:nowrap}
+.loc-num small{color:var(--muted);font-weight:600}
+.stack{display:flex;height:16px;border-radius:999px;overflow:hidden;background:rgba(10,90,66,.1);animation:rise .7s var(--ease) both}
+.stack i{display:block;height:100%;min-width:0}
+.stack .s-expired{background:var(--red)}.stack .s-today{background:#f97316}.stack .s-soon{background:#f59e0b}.stack .s-ok{background:var(--brand)}.stack .s-nodate{background:#cbd5e1}
+.legend{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin-top:11px;font-size:12.5px}
+.legend div{display:flex;align-items:center;gap:6px;min-width:0}
+.legend .dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.legend b{margin-inline-start:auto;font-variant-numeric:tabular-nums}
+.gauge-wrap{display:flex;align-items:center;gap:14px}
+.gauge{position:relative;width:104px;height:104px;flex:0 0 auto}
+.gauge svg{width:104px;height:104px;transform:rotate(-90deg)}
+.gauge circle{fill:none;stroke-width:11;stroke-linecap:round}
+.gauge .track{stroke:rgba(10,90,66,.12)}
+.gauge .val{stroke:url(#gaugeGrad);transition:stroke-dashoffset .9s var(--ease)}
+.gauge .center{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.gauge .center b{font-size:21px;line-height:1;font-variant-numeric:tabular-nums}
+.gauge .center small{color:var(--muted);font-size:10.5px;display:block}
+.gauge-side{font-size:13px;color:var(--muted);min-width:0}
+.gauge-side b{color:var(--ink);font-variant-numeric:tabular-nums}
+.panel .empty-note{color:var(--muted);font-size:13px;margin:8px 0 0}
+/* activity log */
+.activity{margin-top:11px}
+.act-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+.act-list li{display:flex;align-items:center;gap:9px;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:13.5px;min-width:0;animation:rise .5s var(--ease) both;animation-delay:var(--d,0ms)}
+.act-ico{flex:0 0 auto;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--green-bg);color:var(--brand2)}
+.act-ico svg{width:15px;height:15px}
+.act-ico.bad{background:var(--red-bg);color:var(--red)}
+.act-ico.sky{background:#e0f2fe;color:#0369a1}
+.act-ico.amber{background:var(--amber-bg);color:var(--amber)}
+.act-txt{flex:1;min-width:0;overflow-wrap:anywhere}
+.act-time{color:var(--muted);font-size:11.5px;white-space:nowrap}
+/* alert */
+.alert{display:none;border-radius:18px;padding:13px 16px;margin:0 0 14px;font-weight:700;align-items:center;gap:10px}
+.alert.show{display:flex;animation:rise .5s var(--ease) both}
+.alert svg{width:22px;height:22px;flex:0 0 auto;transform-origin:50% 12%}
+.alert.red svg{animation:bellshake 1.6s var(--ease) infinite}
+.alert.amber{background:var(--amber-bg);color:#78350f;border:1px solid #fcd34d}
 .alert.red{background:var(--red-bg);color:#7f1d1d;border:1px solid #fca5a5}
-.grid{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
-.card h2{margin:0 0 12px;font-size:20px;color:var(--brand2)}
+/* ---------- main grid / forms ---------- */
+.grid{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;align-items:start}
 label,.flabel{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 4px}
-input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fbfefd;color:var(--ink)}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:13px;font:inherit;background:rgba(255,255,255,.9);color:var(--ink);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(10,138,95,.18)}
 button:focus-visible,.chip:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--brand);color:#fff;width:100%;margin-top:14px}
-.btn:hover{background:var(--brand2)}
-.btn.ghost{background:#fff;color:var(--brand2);border:1.5px solid var(--line)}
-.btn.small{width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:10px}
-.btn.danger{background:#fff;color:var(--red);border:1.5px solid #fecaca}
+.btn{border:0;border-radius:13px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;width:100%;margin-top:14px;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .18s var(--ease),box-shadow .18s;box-shadow:0 8px 20px rgba(10,138,95,.28)}
+.btn svg{width:17px;height:17px;flex:0 0 auto;transition:transform .3s var(--ease)}
+.btn:hover{transform:translateY(-1px)}
+.btn:hover svg{transform:rotate(90deg)}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:rgba(255,255,255,.85);color:var(--brand2);border:1.5px solid var(--line);box-shadow:none}
+.btn.ghost:hover svg{transform:none}
+.btn.small{width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:11px;box-shadow:none}
+.btn.small svg{width:15px;height:15px}
+.btn.danger{background:rgba(255,255,255,.85);color:var(--red);border:1.5px solid #fecaca;box-shadow:none}
+.btn.danger .lid{transition:transform .25s var(--ease);transform-box:fill-box;transform-origin:15% 100%}
+.btn.danger:hover .lid{transform:rotate(-24deg) translateY(-1px)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
-.chip{border:1.5px solid var(--line);background:#f4faf6;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--brand2)}
-.chip:hover{border-color:var(--brand);background:var(--green-bg)}
+.chip{border:1.5px solid var(--line);background:rgba(255,255,255,.85);border-radius:999px;padding:7px 13px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--brand2);transition:transform .18s var(--ease),background .18s,border-color .18s}
+.chip:hover{border-color:var(--brand);background:var(--green-bg);transform:translateY(-2px)}
+.chip:active{transform:scale(.94)}
 .hint{font-size:12.5px;color:var(--muted);margin-top:8px}
 .controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
 .controls label{margin-top:0}
-.item{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:#fbfefd}
+/* inventory items */
+.item{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;background:rgba(255,255,255,.88);transition:transform .25s var(--ease),opacity .25s var(--ease),box-shadow .25s;animation:rise .5s var(--ease) both;animation-delay:var(--d,0ms)}
+.item:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(7,51,42,.1)}
+.item.leaving{opacity:0;transform:translateX(-26px) scale(.97)}
+[dir="rtl"] .item.leaving{transform:translateX(26px) scale(.97)}
 .item.expired{border-color:#fca5a5;background:#fff7f7}.item.soon,.item.today{border-color:#fcd34d;background:#fffdf4}
 .item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.item h3{margin:0;font-size:18px;word-break:break-word}
+.item h3{margin:0;font-size:18px;word-break:break-word;display:flex;align-items:center;gap:8px}
+.item h3 svg{width:20px;height:20px;flex:0 0 auto;color:var(--brand)}
+.item.expired h3 svg{color:var(--red)}.item.soon h3 svg,.item.today h3 svg{color:var(--amber)}
 .meta{color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
 .badge{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px}
 .badge.ok{background:var(--green-bg);color:#166534}.badge.soon,.badge.today{background:var(--amber-bg);color:#92400e}
 .badge.expired{background:var(--red-bg);color:var(--red)}.badge.nodate{background:#e5e7eb;color:#374151}
 .actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;align-items:center}
-.qty{display:inline-flex;align-items:center;gap:6px;font-weight:800}
-.qty button{width:32px;height:32px;border-radius:9px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:16px;font-weight:800}
+.qty{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-variant-numeric:tabular-nums}
+.qty button{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:16px;font-weight:800;transition:transform .15s var(--ease)}
+.qty button:hover:not(:disabled){transform:scale(1.12)}
+.qty button:active:not(:disabled){transform:scale(.9)}
 .qty button:disabled{opacity:.35;cursor:not-allowed}
-.empty{text-align:center;color:var(--muted);padding:34px 12px;border:1.5px dashed var(--line);border-radius:16px}
+.empty{text-align:center;color:var(--muted);padding:34px 12px;border:1.5px dashed var(--line);border-radius:18px;background:rgba(255,255,255,.6)}
+.empty svg{width:44px;height:44px;color:var(--brand);opacity:.65;margin-bottom:6px}
+.empty:hover svg{animation:wiggle .6s var(--ease)}
 .empty b{display:block;color:var(--brand2);font-size:17px;margin-bottom:4px}
-.shop-item{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+/* shopping */
+.shop-item{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);animation:rise .45s var(--ease) both;animation-delay:var(--d,0ms);transition:opacity .25s var(--ease),transform .25s var(--ease)}
 .shop-item:last-child{border-bottom:0}
-.shop-item input[type=checkbox]{width:20px;height:20px;flex:0 0 auto}
+.shop-item.leaving{opacity:0;transform:translateX(-20px)}
+[dir="rtl"] .shop-item.leaving{transform:translateX(20px)}
+.shop-item input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:var(--brand);cursor:pointer;transition:transform .2s var(--ease)}
+.shop-item input[type=checkbox]:checked{transform:scale(1.2)}
 .shop-item .name{flex:1;word-break:break-word}
 .shop-item.done .name{text-decoration:line-through;color:var(--muted)}
-.shop-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.shop-add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
 .shop-add .btn{width:auto;margin:0}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px}
-.file-label{display:inline-block}
-#toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:0 auto;background:var(--brand2);color:#fff;border-radius:14px;padding:13px 16px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s;z-index:50;text-align:center}
+#toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:0 auto;background:linear-gradient(135deg,var(--brand2),#0d6e52);color:#fff;border-radius:15px;padding:13px 16px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(10px) scale(.97);transition:opacity .25s var(--ease),transform .25s var(--ease);z-index:50;text-align:center}
 #toast.show{opacity:1;transform:none}
 footer{text-align:center;color:var(--muted);padding:10px;font-size:14px}
 footer b{color:var(--brand2)}
-@media(max-width:820px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}}
-@media(max-width:430px){.row{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr}.stat b{font-size:22px}header{gap:8px}}
+@media(max-width:900px){
+  .dash-top{grid-template-columns:1fr}
+  .radar-panel{flex-direction:row;justify-content:center;flex-wrap:wrap}
+  .charts{grid-template-columns:1fr}
+  .act-list{grid-template-columns:1fr}
+}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.controls{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat b{font-size:24px}
+  .radar{width:148px;height:148px}
+  .dash,.card{padding:16px}
+  .logo{width:48px;height:48px;border-radius:15px}
+}
+@media(max-width:430px){.controls{grid-template-columns:minmax(0,1fr)}header{gap:8px}.loc-row{grid-template-columns:84px minmax(0,1fr) auto}}
+/* ---------- Sabouna AI assistant ---------- */
+.sab-ball{position:fixed;bottom:18px;inset-inline-end:18px;z-index:61;width:64px;height:64px;border:0;border-radius:50%;cursor:pointer;padding:0;
+  background:radial-gradient(circle at 32% 28%,#ff8a7a,#e62117 55%,#b30d08);box-shadow:0 14px 30px rgba(200,20,10,.42),inset 0 -6px 14px rgba(0,0,0,.22),inset 0 6px 12px rgba(255,255,255,.35);
+  display:flex;align-items:center;justify-content:center;gap:7px;animation:sabfloat 3.6s ease-in-out infinite;transition:transform .25s var(--ease)}
+.sab-ball:hover{transform:scale(1.07)}
+.sab-ball:active{transform:scale(.94)}
+@keyframes sabfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.sab-eye{width:17px;height:21px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.18);animation:sabblink 4.8s ease-in-out infinite;transform-origin:center}
+@keyframes sabblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.sab-pupil{width:8px;height:8px;border-radius:50%;background:#1a1a1a;transform:translate(var(--px,0px),var(--py,0px));transition:transform .12s ease-out;position:relative}
+.sab-pupil::after{content:"";position:absolute;top:1px;inset-inline-start:1.5px;width:2.6px;height:2.6px;border-radius:50%;background:#fff}
+.sab-panel{position:fixed;bottom:94px;inset-inline-end:14px;z-index:60;width:min(384px,calc(100vw - 28px));max-height:min(620px,calc(100dvh - 116px));
+  display:flex;flex-direction:column;border-radius:24px;overflow:hidden;background:rgba(255,255,255,.92);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.8);box-shadow:0 28px 64px rgba(7,51,42,.3);
+  opacity:0;visibility:hidden;transform:translateY(18px) scale(.92);transition:opacity .32s var(--ease),transform .32s var(--ease),visibility .32s}
+[dir="rtl"] .sab-panel{transform-origin:bottom left}
+[dir="ltr"] .sab-panel{transform-origin:bottom right}
+.sab-panel.open{opacity:1;visibility:visible;transform:none}
+.sab-head{display:flex;align-items:center;gap:10px;padding:14px 16px;color:#fff;background:linear-gradient(135deg,#e62117,#b30d08 60%,#7f1d1d)}
+.sab-head .mini-ball{flex:0 0 auto;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ff8a7a,#e62117 60%,#b30d08);display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:inset 0 -3px 7px rgba(0,0,0,.25)}
+.sab-head .mini-ball i{width:9px;height:11px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.sab-head .mini-ball i::after{content:"";width:4.5px;height:4.5px;border-radius:50%;background:#1a1a1a}
+.sab-head h2{margin:0;font-size:16.5px;color:#fff}
+.sab-head p{margin:0;font-size:11.5px;opacity:.88}
+.sab-close{margin-inline-start:auto;flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.2);color:#fff;font-size:16px;cursor:pointer;transition:transform .2s var(--ease)}
+.sab-close:hover{transform:rotate(90deg) scale(1.08)}
+.sab-msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;min-height:180px}
+.sab-msg{max-width:88%;padding:10px 13px;border-radius:17px;font-size:14px;line-height:1.6;white-space:pre-line;overflow-wrap:anywhere;animation:rise .4s var(--ease) both}
+.sab-msg.bot{align-self:flex-start;background:#f1f7f3;border:1px solid var(--line);border-end-start-radius:6px}
+.sab-msg.user{align-self:flex-end;background:linear-gradient(135deg,#e62117,#c2100a);color:#fff;border-end-end-radius:6px}
+.sab-msg.typing{display:flex;gap:5px;align-items:center}
+.sab-msg.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:sabdot 1s ease-in-out infinite}
+.sab-msg.typing i:nth-child(2){animation-delay:.15s}.sab-msg.typing i:nth-child(3){animation-delay:.3s}
+@keyframes sabdot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.sab-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.sab-chip{border:1.5px solid rgba(230,33,23,.3);background:#fff5f4;color:#991b1b;border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .18s var(--ease),background .18s}
+.sab-chip:hover{background:#fee2e2;transform:translateY(-2px)}
+.sab-chip:active{transform:scale(.94)}
+.sab-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.sab-form input{flex:1;min-width:0;border-radius:999px}
+.sab-send{flex:0 0 auto;border:0;border-radius:999px;padding:0 18px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#e62117,#b30d08);cursor:pointer;transition:transform .18s var(--ease)}
+.sab-send:hover{transform:translateY(-1px)}.sab-send:active{transform:scale(.95)}
+.sab-foot{padding:0 14px 12px;font-size:11.5px;color:var(--muted)}
+.sab-connect{border:0;background:none;color:#b30d08;font:inherit;font-weight:800;cursor:pointer;padding:4px 0;font-size:12.5px}
+.sab-settings{display:none;border-top:1px dashed var(--line);margin-top:6px;padding-top:4px}
+.sab-settings.open{display:block;animation:rise .4s var(--ease) both}
+.sab-settings label{margin:8px 0 3px;font-size:12px}
+.sab-settings input{padding:9px 11px;font-size:13.5px}
+.sab-settings .row2{display:flex;gap:8px;margin-top:10px}
+.sab-settings .row2 button{flex:1;border-radius:11px;padding:9px;font:inherit;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--brand2)}
+.sab-settings .row2 button:first-child{background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;border:0}
+@media(max-width:430px){.sab-ball{width:58px;height:58px;bottom:14px;inset-inline-end:14px}.sab-panel{bottom:84px}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .aurora i,.radar .sweep,.loc-row .snow{animation:none!important}
+}
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="wrap">
-  <header>
-    <div>
-      <h1 data-i18n="title"></h1>
-      <p class="sub" data-i18n="subtitle"></p>
-      <div class="credit" data-i18n="credit"></div>
+  <header class="reveal">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 9.5h12"/><path d="M9 5.5v1.6M9 12.5v2.4"/></svg></div>
+      <div>
+        <h1 data-i18n="title"></h1>
+        <p class="sub" data-i18n="subtitle"></p>
+        <div class="credit" data-i18n="credit"></div>
+      </div>
     </div>
     <button class="lang-btn" id="langBtn" type="button"></button>
   </header>
 
-  <section class="stats" id="statsBar">
-    <div class="stat"><b id="stTotal">0</b><span data-i18n="stTotal"></span></div>
-    <div class="stat warn"><b id="stSoon">0</b><span data-i18n="stSoon"></span></div>
-    <div class="stat bad"><b id="stExpired">0</b><span data-i18n="stExpired"></span></div>
-    <div class="stat"><b id="stRisk">0</b><span data-i18n="stRisk"></span></div>
+  <!-- ======= PROMINENT REAL DASHBOARD ======= -->
+  <section class="dash glass reveal" id="dashboard" style="--d:70ms">
+    <div class="dash-head">
+      <div>
+        <h2><span class="h2icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span data-i18n="dashTitle"></span></h2>
+        <p class="dash-sub" data-i18n="dashSub"></p>
+      </div>
+      <div class="bell-wrap" id="bellWrap" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>
+        <span class="badge-dot" id="bellBadge" hidden>0</span>
+      </div>
+    </div>
+
+    <div class="dash-top">
+      <div class="radar-panel">
+        <div class="radar" aria-hidden="true">
+          <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <span class="cross h"></span><span class="cross v"></span>
+          <span class="sweep"></span>
+          <span id="radarBlips"></span>
+          <span class="hub"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 9.5h12"/><path d="M9 5.5v1.6M9 12.5v2.4"/></svg></span>
+        </div>
+        <p class="radar-caption" id="radarCaption"></p>
+      </div>
+
+      <div class="stats" id="statsBar">
+        <div class="stat"><div class="kpi-top"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span></div><b id="stTotal">0</b><span class="lbl" data-i18n="stTotal"></span></div>
+        <div class="stat warn"><div class="kpi-top"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span></div><b id="stSoon">0</b><span class="lbl" data-i18n="stSoon"></span></div>
+        <div class="stat bad"><div class="kpi-top"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.6v.1"/></svg></span></div><b id="stExpired">0</b><span class="lbl" data-i18n="stExpired"></span></div>
+        <div class="stat"><div class="kpi-top"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-1-2-1.5-3.5-1.5-2 0-3.4 1.1-3.4 2.7 0 3.7 7 2 7 5 0 1.6-1.6 2.7-3.6 2.7-1.6 0-3-.7-3.7-1.8M12 4.5v15"/></svg></span></div><b id="stRisk">0</b><span class="lbl" data-i18n="stRisk"></span></div>
+        <div class="stat warn"><div class="kpi-top"><span class="kpi-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span></div><b id="stWaste">—</b><span class="lbl" data-i18n="stWaste"></span></div>
+        <div class="stat sky"><div class="kpi-top"><span class="kpi-icon" id="cartIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg><span class="cart-badge" id="cartBadge" hidden>0</span></span></div><b id="stShop">0</b><span class="lbl" data-i18n="stShop"></span></div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="panel">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 9.5h12"/></svg><span data-i18n="chartLoc"></span></h3>
+        <div id="locBars"></div>
+        <p class="empty-note" id="locEmpty" hidden></p>
+      </div>
+      <div class="panel">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span data-i18n="chartStatus"></span></h3>
+        <div class="stack" id="statusStack" aria-hidden="true"></div>
+        <div class="legend" id="statusLegend"></div>
+        <p class="empty-note" id="statusEmpty" hidden></p>
+      </div>
+      <div class="panel">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21c0-8 5-15 14-16-1 9-6 15-14 16z"/><path d="M5 21c2-6 6-10 11-12"/></svg><span data-i18n="chartWaste"></span></h3>
+        <div class="gauge-wrap">
+          <div class="gauge" aria-hidden="true">
+            <svg viewBox="0 0 104 104"><defs><linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#84cc16"/><stop offset=".55" stop-color="#f59e0b"/><stop offset="1" stop-color="#dc2626"/></linearGradient></defs>
+            <circle class="track" cx="52" cy="52" r="45"/><circle class="val" id="wasteRing" cx="52" cy="52" r="45"/></svg>
+            <div class="center"><div><b id="wasteCenter">—</b><small data-i18n="wasteLbl"></small></div></div>
+          </div>
+          <div class="gauge-side" id="wasteSide"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel activity">
+      <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg><span data-i18n="activityTitle"></span></h3>
+      <ul class="act-list" id="activityList"></ul>
+      <p class="empty-note" id="activityEmpty" hidden></p>
+    </div>
   </section>
+
   <div class="alert" id="alert" role="alert"></div>
 
   <div class="grid">
     <div>
-      <section class="card">
-        <h2 id="formTitle"></h2>
+      <section class="card glass reveal" style="--d:140ms">
+        <h2><span class="h2icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span><span id="formTitle"></span></h2>
         <div class="flabel" data-i18n="quickAdd"></div>
         <div class="chips" id="presets"></div>
         <p class="hint" data-i18n="presetHint"></p>
@@ -123,8 +407,8 @@ footer b{color:var(--brand2)}
         </form>
       </section>
 
-      <section class="card">
-        <h2 data-i18n="shopping"></h2>
+      <section class="card glass reveal" style="--d:200ms">
+        <h2><span class="h2icon sky" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg></span><span data-i18n="shopping"></span></h2>
         <label for="shopInput" data-i18n="shopLabel"></label>
         <div class="shop-add">
           <input id="shopInput" maxlength="80" autocomplete="off">
@@ -137,8 +421,8 @@ footer b{color:var(--brand2)}
         </div>
       </section>
 
-      <section class="card">
-        <h2 data-i18n="dataTitle"></h2>
+      <section class="card glass reveal" style="--d:260ms">
+        <h2><span class="h2icon amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span data-i18n="dataTitle"></span></h2>
         <p class="hint" id="historyLine" style="margin-top:0"></p>
         <div class="toolbar">
           <button class="btn small ghost" id="exportJson" type="button"></button>
@@ -151,8 +435,8 @@ footer b{color:var(--brand2)}
       </section>
     </div>
 
-    <section class="card">
-      <h2 data-i18n="inventory"></h2>
+    <section class="card glass reveal" style="--d:180ms">
+      <h2><span class="h2icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></span><span data-i18n="inventory"></span></h2>
       <div class="controls">
         <div><label for="search" data-i18n="search"></label><input id="search" autocomplete="off"></div>
         <div><label for="filterLoc" data-i18n="location"></label><select id="filterLoc"></select></div>
@@ -165,23 +449,69 @@ footer b{color:var(--brand2)}
 
   <footer><b data-i18n="credit"></b><br><span data-i18n="footerNote"></span></footer>
 </div>
+<!-- Sabouna AI assistant -->
+<button class="sab-ball" id="sabBall" type="button" aria-haspopup="dialog" aria-expanded="false">
+  <span class="sab-eye"><span class="sab-pupil"></span></span>
+  <span class="sab-eye"><span class="sab-pupil"></span></span>
+</button>
+<section class="sab-panel" id="sabPanel" role="dialog" aria-modal="false">
+  <div class="sab-head">
+    <span class="mini-ball" aria-hidden="true"><i></i><i></i></span>
+    <div><h2 data-i18n="asstTitle"></h2><p data-i18n="asstSub"></p></div>
+    <button class="sab-close" id="sabClose" type="button">✕</button>
+  </div>
+  <div class="sab-msgs" id="sabMsgs" aria-live="polite"></div>
+  <div class="sab-chips" id="sabChips"></div>
+  <form class="sab-form" id="sabForm">
+    <input id="sabInput" autocomplete="off" maxlength="500">
+    <button class="sab-send" id="sabSend" type="submit"></button>
+  </form>
+  <div class="sab-foot">
+    <div id="sabLimits"></div>
+    <button class="sab-connect" id="sabConnectBtn" type="button"></button>
+    <div class="sab-settings" id="sabSettings">
+      <label for="aiBase" data-i18n="asstBaseUrl"></label>
+      <input id="aiBase" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1">
+      <label for="aiModel" data-i18n="asstModel"></label>
+      <input id="aiModel" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini">
+      <label for="aiKey" data-i18n="asstKey"></label>
+      <input id="aiKey" type="password" autocomplete="off" spellcheck="false">
+      <p class="hint" data-i18n="asstKeyNote"></p>
+      <div class="row2">
+        <button id="aiSave" type="button"></button>
+        <button id="aiClear" type="button"></button>
+      </div>
+    </div>
+  </div>
+</section>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
 const I18N = {
-ar:{dir:"rtl",langBtn:"English",title:"🥬 رادار الثلاجة والمخزن",subtitle:"تتبّع أكل الثلاجة والمجمّدة والمخزن، واعرف شنو ينتهي قريباً قبل ما يخرب — وقائمة تسوّق حتى ما تشتري شي عندك منه.",credit:"المبرمج مرتضى · Programmer Mortada",
+ar:{dir:"rtl",langBtn:"English",title:"رادار الثلاجة والمخزن",subtitle:"تتبّع أكل الثلاجة والمجمّدة والمخزن، واعرف شنو ينتهي قريباً قبل ما يخرب — وقائمة تسوّق حتى ما تشتري شي عندك منه.",credit:"المبرمج مرتضى · Programmer Mortada",
 statsLabel:"إحصائيات المخزون",shopLabel:"صنف للتسوّق",stTotal:"صنف مخزّن",stSoon:"ينتهي خلال 3 أيام",stExpired:"منتهي الصلاحية",stRisk:"قيمة بخطر (تنتهي قريباً/منتهية)",
+dashTitle:"لوحة المتابعة",dashSub:"مؤشرات حقيقية محسوبة من مخزونك وسجلّك — تتحدث فوراً مع كل إضافة أو استهلاك.",
+stWaste:"نسبة الهدر",stShop:"بانتظار الشراء",chartLoc:"التوزيع حسب المكان",chartStatus:"التوزيع حسب الحالة",chartWaste:"الهدر مقابل الاستهلاك",wasteLbl:"هدر",
+locEmpty:"لا أصناف بعد — أضف أول صنف وستظهر الأعمدة هنا.",statusEmpty:"لا أصناف بعد — لا توزيع لعرضه.",
+wasteNone:"لا سجلّ بعد. عند تسجيل «استُهلك» أو «تلف» تُحسب نسبة هدرك الحقيقية هنا.",
+wasteSide:(c,w)=>`استُهلك <b>${c}</b> صنفاً · تلف <b>${w}</b> صنفاً`,
+radarClear:"الرادار صافٍ — لا شي ينتهي قريباً",radarAlert:(s,e)=>`الرادار يرصد: ${e} منتهٍ · ${s} ينتهي قريباً`,
+activityTitle:"آخر النشاطات",activityEmpty:"لا نشاطات بعد — إضافاتك واستهلاكك وتسوّقك ستظهر هنا بوقتها الحقيقي.",
+ev_added:n=>`أُضيف «${n}» إلى المخزون`,ev_edited:n=>`عُدّل «${n}»`,ev_deleted:n=>`حُذف «${n}»`,
+ev_consumed:n=>`استُهلك «${n}»`,ev_wasted:n=>`تلف «${n}»`,ev_shopAdd:n=>`أُضيف «${n}» إلى قائمة التسوّق`,
+ev_shopDone:n=>`اشتُري «${n}»`,ev_shopClear:()=>`مُسحت الأصناف المُنجزة من قائمة التسوّق`,ev_imported:()=>`استُوردت بيانات من ملف JSON`,
 alertExpired:n=>`⚠️ عندك ${n} صنف منتهي الصلاحية — راجعه وارمِ التالف منه.`,alertSoon:n=>`⏰ ${n} صنف ينتهي خلال 3 أيام — استخدمه أولاً.`,
 addTitle:"إضافة صنف",editTitle:"تعديل صنف",quickAdd:"إضافة سريعة (تعبّي النموذج)",presetHint:"المدد تقريبية لمنتج غير مفتوح — عدّل تاريخ الانتهاء حسب الملصق على المنتج نفسه.",
 name:"اسم الصنف *",location:"المكان",category:"التصنيف",qty:"الكمية",unit:"الوحدة",expiry:"تاريخ الانتهاء (اختياري)",price:"السعر الكلي (اختياري)",note:"ملاحظة (اختياري)",
 save:"إضافة إلى المخزون",saveEdit:"حفظ التعديل",cancel:"إلغاء التعديل",
-shopping:"🛒 قائمة التسوّق",shopPh:"شنو تحتاج تشتري؟",shopAddBtn:"أضف",shopEmpty:"القائمة فارغة. أضف صنفاً من فوق، أو من زر «للتسوّق» بجانب أي صنف مخزّن.",
+shopping:"قائمة التسوّق",shopPh:"شنو تحتاج تشتري؟",shopAddBtn:"أضف",shopEmpty:"القائمة فارغة. أضف صنفاً من فوق، أو من زر «للتسوّق» بجانب أي صنف مخزّن.",
 copyList:"نسخ القائمة",clearDone:"مسح المُنجز",copied:"تم نسخ قائمة التسوّق ✅",copyFail:"تعذّر النسخ التلقائي — حدّد النص وانسخه يدوياً.",
 dataTitle:"بياناتك وسجلّك",exportJson:"تصدير JSON",exportCsv:"تصدير CSV",importJson:"استيراد JSON",notify:"تنبيهات المتصفح",
 dataHint:"كل بياناتك محفوظة على جهازك فقط (localStorage) — لا حساب ولا خادم. التنبيه يظهر عند فتح التطبيق إذا سمحت به؛ هذا التطبيق لا يرسل تنبيهات وهو مغلق.",
-inventory:"📦 المخزون — الأقرب انتهاءً أولاً",search:"بحث بالاسم",status:"الحالة",sort:"الترتيب",
+inventory:"المخزون — الأقرب انتهاءً أولاً",search:"بحث بالاسم",status:"الحالة",sort:"الترتيب",
 all:"الكل",loc_fridge:"🧊 الثلاجة",loc_freezer:"❄️ المجمّدة",loc_pantry:"🗄️ المخزن",
+locShort_fridge:"الثلاجة",locShort_freezer:"المجمّدة",locShort_pantry:"المخزن",
 cat_dairy:"ألبان وأجبان",cat_meat:"لحوم ودواجن",cat_veg:"خضار",cat_fruit:"فواكه",cat_bakery:"مخبوزات",cat_drinks:"مشروبات",cat_frozen:"مجمّدات",cat_dry:"مواد جافة",cat_other:"أخرى",
 unit_pcs:"قطعة",unit_pack:"علبة/كيس",unit_kg:"كغم",unit_g:"غرام",unit_l:"لتر",unit_ml:"مل",
 st_expired:"منتهي",st_today:"ينتهي اليوم",st_soon:"ينتهي قريباً",st_ok:"سليم",st_nodate:"بدون تاريخ",
@@ -190,26 +520,78 @@ emptyTitle:"المخزون فارغ بعد",emptyBody:"أضف أول صنف من
 noMatchTitle:"لا نتائج مطابقة",noMatchBody:"جرّب تغيير البحث أو الفلاتر.",
 daysLeft:n=>n===0?"ينتهي اليوم":n===1?"باقي يوم واحد":n<0?`انتهى قبل ${Math.abs(n)} يوم`:`باقي ${n} يوم`,
 noDate:"بدون تاريخ انتهاء",expiresOn:"ينتهي",priceLbl:"السعر",
-consumed:"✅ استُهلك",wasted:"🗑️ تلف/رُمي",edit:"✏️ تعديل",del:"حذف",toShop:"🛒 للتسوّق",
+consumed:"استُهلك",wasted:"تلف/رُمي",edit:"تعديل",del:"حذف",toShop:"للتسوّق",
 added:"تمت الإضافة ✅",updated:"تم حفظ التعديل ✅",deleted:"تم الحذف",markedConsumed:"أحسنت — سُجّل كمستهلك ✅",markedWasted:"سُجّل كتالف — انتبه للمرة الجاية",inShop:"أُضيف إلى قائمة التسوّق 🛒",
 errName:"اكتب اسم الصنف أولاً.",errQty:"الكمية لازم تكون أكبر من صفر.",errPrice:"السعر ما يصير سالباً.",errImport:"الملف غير صالح — لازم يكون JSON مُصدَّراً من هذا التطبيق.",imported:"تم الاستيراد ✅",
 confirmDelete:n=>`تحذف «${n}» نهائياً؟`,confirmClear:"تمسح الأصناف المُنجزة من قائمة التسوّق؟",
 history:(c,w,r)=>`السجل: استهلكت ${c} صنفاً، تلف ${w} — نسبة الهدر ${r}%.`,
 notifyOn:"التنبيهات مفعّلة — ستظهر عند فتح التطبيق.",notifyOff:"التنبيهات غير مفعّلة أو مرفوضة من المتصفح.",notifyTitle:"رادار الثلاجة والمخزن",
 footerNote:"بياناتك تبقى على جهازك. راجع ملصق المنتج دائماً — التاريخ هنا هو ما أدخلته أنت.",
+asstTitle:"صابونة AI",asstSub:"مساعد رادار الثلاجة والمخزن · المبرمج مرتضى",asstOpen:"افتح مساعد صابونة AI",asstClose:"إغلاق المساعد",
+asstPh:"اسألني عن المشروع أو مخزونك…",asstSend:"إرسال",
+asstHello:"هلا! أنا صابونة AI 🔴 أعرف كل شي عن هذا المشروع، وأكدر أجاوبك عن مخزونك الحالي الحقيقي — جرّب الأسئلة الجاهزة أو اكتب سؤالك.",
+asstLimitsOff:"بدون مفتاح AI: أجاوب عن هذا المشروع وبياناتك الحالية فقط، ولا أعرف الأسئلة العامة خارج المشروع.",
+asstLimitsOn:m=>`متصل بذكاء اصطناعي حقيقي (النموذج: ${m}) بمفتاحك أنت — الأسئلة خارج المشروع تُرسل له.`,
+asstConnect:"🔌 ربط ذكاء اصطناعي حقيقي بمفتاحك",asstBaseUrl:"رابط الخدمة (OpenAI-compatible)",asstModel:"النموذج",asstKey:"مفتاح API الخاص بك",
+asstKeyPh:"الصق مفتاحك هنا — يبقى على جهازك فقط",
+asstKeyNote:"مفتاحك يُحفظ في متصفحك فقط (localStorage) ويُرسل فقط إلى خدمة الذكاء التي تختارها، مع سؤالك وملخص مخزونك. لا يوجد أي مفتاح جاهز داخل التطبيق.",
+asstSaveKey:"حفظ الربط",asstClearKey:"حذف المفتاح",asstKeySaved:"تم حفظ ربط الذكاء الاصطناعي ✅",asstKeyCleared:"حُذف المفتاح من جهازك",
+asstKeyErr:"أدخل رابط خدمة يبدأ بـ https:// واسم نموذج ومفتاحاً.",asstAiError:"تعذّر الوصول لخدمة الذكاء الاصطناعي — تأكد من الرابط والنموذج والمفتاح واتصالك، وحاول مرة ثانية.",
+asstFallback:"هذا خارج معرفتي بالمشروع وبياناتك، فما أريد أخمّن. اسألني عن ميزات التطبيق أو مخزونك الحالي، أو اربط ذكاءً اصطناعياً حقيقياً بمفتاحك من زر الربط أسفل المحادثة لأجاوب عن الأسئلة العامة.",
+asstChips:["شنو هذا المشروع؟","كم صنف عندي؟","شنو ينتهي قريباً؟","شنو المنتهي؟","نسبة الهدر؟","قائمة التسوّق؟","شلون أضيف صنف؟"],
+ans_greet:"هلا بيك! اسألني عن المشروع، أو عن مخزونك الحالي مثل: كم صنف عندي؟ شنو ينتهي قريباً؟",
+ans_identity:"أنا صابونة AI، مساعد رادار الثلاجة والمخزن. أعرف ميزات المشروع وأقرأ بياناتك الحالية الحقيقية لأجاوبك عنها.",
+ans_maker:"صانع هذا المشروع ومطوّره هو المبرمج مرتضى (Programmer Mortada).",
+ans_about:"هذا «رادار الثلاجة والمخزن»: تطبيق يتتبّع أكل الثلاجة والمجمّدة والمخزن وتواريخ انتهائه، ينبّهك قبل ما يخرب الأكل، يحسب نسبة هدرك من سجلّك الحقيقي، وبيه قائمة تسوّق حتى ما تشتري شي عندك منه. بياناتك تبقى على جهازك فقط، وبدون حساب أو خادم.",
+ans_add:"لإضافة صنف: اكتب اسمه في نموذج «إضافة صنف»، اختر المكان (ثلاجة/مجمّدة/مخزن) والتصنيف والكمية والوحدة، وحط تاريخ الانتهاء من ملصق المنتج والسعر إن حبيت، ثم اضغط «إضافة إلى المخزون». أو اضغط صنفاً من «إضافة سريعة» ليمتلئ النموذج بمدة تقريبية تعدّلها حسب الملصق.",
+ans_dashboard:"لوحة المتابعة أعلى الصفحة تعرض مؤشرات حقيقية من بياناتك: مجموع الأصناف، ما ينتهي خلال 3 أيام، المنتهي فعلاً، قيمة الأكل بخطر (أسعار الأصناف القريبة/المنتهية)، نسبة الهدر، وبانتظار الشراء. وبيها رسم التوزيع حسب المكان، وتوزيع الحالات، ومقياس الهدر، ورادار ينبض على الأصناف القريبة/المنتهية، وآخر نشاطاتك بوقتها.",
+ans_expiry:"الحالات: «منتهي» مرّ تاريخه، «ينتهي اليوم»، «ينتهي قريباً» خلال 3 أيام، «سليم» باقي أكثر من 3 أيام، و«بدون تاريخ» إذا ما أدخلت تاريخاً. الأقرب انتهاءً يظهر أولاً بالمخزون، والجرس يهتز إذا عندك منتهي.",
+ans_wasteHow:"نسبة الهدر = الأصناف التالفة ÷ (المستهلكة + التالفة) × 100، من سجلّك الحقيقي. كل ما تضغط «استُهلك» أو «تلف/رُمي» على صنف تتحدث النسبة ومقياس الهدر باللوحة.",
+ans_shoppingHow:"قائمة التسوّق: اكتب الصنف واضغط «أضف»، أو اضغط زر «للتسوّق» بجانب أي صنف مخزّن. علّم المُنجز بمربع الاختيار، وانسخ القائمة بزر «نسخ القائمة» قبل السوق، وامسح المُنجز بزر «مسح المُنجز». الرقم على أيقونة السلة باللوحة هو عدد ما بانتظار الشراء.",
+ans_actions:"بجانب كل صنف: + و− لتعديل الكمية، «استُهلك» إذا أكلته (يُسجَّل بسجلّك)، «تلف/رُمي» إذا خرب (يزيد نسبة الهدر)، «للتسوّق» لإضافته لقائمة التسوّق، «تعديل» لتغيير بياناته، و«حذف» لإزالته نهائياً بعد تأكيد.",
+ans_filter:"فوق المخزون: ابحث بالاسم، وفلتر حسب المكان أو الحالة، ورتّب حسب الأقرب انتهاءً أو الاسم أو الأحدث أو الأعلى سعراً.",
+ans_data:"بياناتك محفوظة على جهازك فقط (localStorage) — لا حساب ولا خادم. من بطاقة «بياناتك وسجلّك» تصدّر JSON للنسخ الاحتياطي أو CSV لجدول بيانات، وتستورد JSON مُصدَّراً من هذا التطبيق (يُتحقق من صحته قبل الاستيراد).",
+ans_notify:"زر «تنبيهات المتصفح» يطلب إذن التنبيه، فتظهر تنبيهات المنتهي/القريب عند فتح التطبيق. بصراحة: التطبيق لا يرسل تنبيهات وهو مغلق لأنه بدون خادم.",
+ans_lang:"زر اللغة أعلى الصفحة يبدّل بين العربية (RTL) والإنجليزية (LTR) لكل الواجهة، ويُحفظ اختيارك على جهازك.",
+ans_connect:"لربط ذكاء اصطناعي حقيقي: اضغط زر الربط أسفل هذه المحادثة، وحط رابط خدمة متوافقة مع OpenAI واسم النموذج ومفتاح API الخاص بك. المفتاح يبقى بمتصفحك ويُرسل فقط لتلك الخدمة. بدون مفتاح أبقى خبير هذا المشروع وبياناتك فقط.",
+ans_privacy:"خصوصيتك: كل بيانات المخزون والتسوق والنشاطات محفوظة محلياً على جهازك. لا تُرسل لأي مكان إلا إذا ربطت ذكاءً اصطناعياً بمفتاحك، عندها يُرسل سؤالك وملخص مخزونك للخدمة التي اخترتها أنت فقط.",
+live_count:(n,f,z,p)=>`عندك ${n} صنف مخزّن حالياً: ${f} بالثلاجة، ${z} بالمجمّدة، ${p} بالمخزن.`,
+live_empty:"مخزونك فارغ حالياً — أضف أول صنف من النموذج أو من الإضافة السريعة.",
+live_soonest:(name,days,expired)=>`الأقرب انتهاءً هو «${name}» — ${days}.`+(expired?` وانتبه: ${expired} منتهٍ فعلاً.`:""),
+live_soonList:list=>`اللي ينتهي خلال 3 أيام (أو اليوم): ${list}. استخدمه أولاً.`,
+live_soonNone:"لا شي ينتهي خلال 3 أيام حالياً — الرادار صافٍ ✅",
+live_expiredList:list=>`الأصناف المنتهية: ${list}. راجعها وارمِ التالف منها.`,
+live_expiredNone:"ما عندك أي صنف منتهي حالياً ✅",
+live_waste:(r,c,w)=>`نسبة هدرك الحقيقية ${r}% — استهلكت ${c} صنفاً وتلف ${w}.`,
+live_wasteNone:"لا سجلّ استهلاك/تلف بعد، فلا نسبة هدر محسوبة. سجّل «استُهلك» أو «تلف» على أصنافك وستظهر هنا.",
+live_risk:v=>`قيمة الأكل بخطر (ينتهي قريباً أو منتهي) هي ${v} حسب الأسعار التي أدخلتها.`,
+live_shop:(n,list)=>n>0?`بقائمة التسوّق ${n} صنف بانتظار الشراء: ${list}.`:"قائمة التسوّق فارغة من المنتظَر — لا شي تحتاج تشتريه حسب القائمة.",
+live_loc:(loc,n)=>`عندك ${n} صنف في ${loc}.`,
+live_history:(c,w)=>`سجلّك: استهلكت ${c} صنفاً، وتلف ${w} صنفاً.`,
 presets:[["حليب","fridge","dairy",7],["بيض","fridge","dairy",21],["دجاج نيّ","fridge","meat",2],["خبز","pantry","bakery",4],["لبن/زبادي","fridge","dairy",10],["جبن","fridge","dairy",21],["خضار ورقية","fridge","veg",5],["بازلاء مجمّدة","freezer","frozen",180],["أرز","pantry","dry",365],["معلبات","pantry","dry",540]]},
-en:{dir:"ltr",langBtn:"العربية",title:"🥬 Fridge & Pantry Radar",subtitle:"Track your fridge, freezer and pantry, see what expires soon before it spoils — plus a shopping list so you never buy what you already own.",credit:"Programmer Mortada · المبرمج مرتضى",
+en:{dir:"ltr",langBtn:"العربية",title:"Fridge & Pantry Radar",subtitle:"Track your fridge, freezer and pantry, see what expires soon before it spoils — plus a shopping list so you never buy what you already own.",credit:"Programmer Mortada · المبرمج مرتضى",
 statsLabel:"Inventory statistics",shopLabel:"Shopping item",stTotal:"items stored",stSoon:"expire within 3 days",stExpired:"already expired",stRisk:"value at risk (soon/expired)",
+dashTitle:"Dashboard",dashSub:"Real indicators computed from your inventory and history — updated instantly with every add or consumption.",
+stWaste:"waste rate",stShop:"waiting to buy",chartLoc:"By location",chartStatus:"By status",chartWaste:"Waste vs consumed",wasteLbl:"waste",
+locEmpty:"No items yet — add your first item and the bars appear here.",statusEmpty:"No items yet — no distribution to show.",
+wasteNone:"No history yet. Log items as consumed or wasted and your real waste rate is computed here.",
+wasteSide:(c,w)=>`<b>${c}</b> consumed · <b>${w}</b> wasted`,
+radarClear:"Radar clear — nothing expiring soon",radarAlert:(s,e)=>`Radar sees: ${e} expired · ${s} expiring soon`,
+activityTitle:"Recent activity",activityEmpty:"No activity yet — your adds, consumption and shopping will appear here with real timestamps.",
+ev_added:n=>`Added “${n}” to inventory`,ev_edited:n=>`Edited “${n}”`,ev_deleted:n=>`Deleted “${n}”`,
+ev_consumed:n=>`Consumed “${n}”`,ev_wasted:n=>`Wasted “${n}”`,ev_shopAdd:n=>`Added “${n}” to the shopping list`,
+ev_shopDone:n=>`Bought “${n}”`,ev_shopClear:()=>`Cleared completed shopping items`,ev_imported:()=>`Imported data from a JSON file`,
 alertExpired:n=>`⚠️ ${n} item(s) have expired — check them and throw away anything spoiled.`,alertSoon:n=>`⏰ ${n} item(s) expire within 3 days — use them first.`,
 addTitle:"Add an item",editTitle:"Edit item",quickAdd:"Quick add (fills the form)",presetHint:"Durations are typical for an unopened product — always adjust the expiry date to the label on your product.",
 name:"Item name *",location:"Location",category:"Category",qty:"Quantity",unit:"Unit",expiry:"Expiry date (optional)",price:"Total price (optional)",note:"Note (optional)",
 save:"Add to inventory",saveEdit:"Save changes",cancel:"Cancel edit",
-shopping:"🛒 Shopping list",shopPh:"What do you need to buy?",shopAddBtn:"Add",shopEmpty:"The list is empty. Add above, or use the “To shop” button on any stored item.",
+shopping:"Shopping list",shopPh:"What do you need to buy?",shopAddBtn:"Add",shopEmpty:"The list is empty. Add above, or use the “To shop” button on any stored item.",
 copyList:"Copy list",clearDone:"Clear done",copied:"Shopping list copied ✅",copyFail:"Automatic copy failed — select and copy manually.",
 dataTitle:"Your data & history",exportJson:"Export JSON",exportCsv:"Export CSV",importJson:"Import JSON",notify:"Browser alerts",
 dataHint:"All your data stays on this device only (localStorage) — no account, no server. Alerts appear when you open the app if you allow them; this app cannot notify you while closed.",
-inventory:"📦 Inventory — soonest expiry first",search:"Search by name",status:"Status",sort:"Sort",
+inventory:"Inventory — soonest expiry first",search:"Search by name",status:"Status",sort:"Sort",
 all:"All",loc_fridge:"🧊 Fridge",loc_freezer:"❄️ Freezer",loc_pantry:"🗄️ Pantry",
+locShort_fridge:"Fridge",locShort_freezer:"Freezer",locShort_pantry:"Pantry",
 cat_dairy:"Dairy & cheese",cat_meat:"Meat & poultry",cat_veg:"Vegetables",cat_fruit:"Fruit",cat_bakery:"Bakery",cat_drinks:"Drinks",cat_frozen:"Frozen food",cat_dry:"Dry goods",cat_other:"Other",
 unit_pcs:"pcs",unit_pack:"pack",unit_kg:"kg",unit_g:"g",unit_l:"L",unit_ml:"ml",
 st_expired:"Expired",st_today:"Expires today",st_soon:"Expiring soon",st_ok:"OK",st_nodate:"No date",
@@ -218,26 +600,84 @@ emptyTitle:"Inventory is empty",emptyBody:"Add your first item with the form, or
 noMatchTitle:"No matching items",noMatchBody:"Try changing the search or filters.",
 daysLeft:n=>n===0?"Expires today":n===1?"1 day left":n<0?`Expired ${Math.abs(n)} day(s) ago`:`${n} days left`,
 noDate:"No expiry date",expiresOn:"Expires",priceLbl:"Price",
-consumed:"✅ Consumed",wasted:"🗑️ Spoiled/thrown",edit:"✏️ Edit",del:"Delete",toShop:"🛒 To shop",
+consumed:"Consumed",wasted:"Spoiled/thrown",edit:"Edit",del:"Delete",toShop:"To shop",
 added:"Added ✅",updated:"Changes saved ✅",deleted:"Deleted",markedConsumed:"Nice — logged as consumed ✅",markedWasted:"Logged as wasted — watch it next time",inShop:"Added to shopping list 🛒",
 errName:"Enter the item name first.",errQty:"Quantity must be greater than zero.",errPrice:"Price cannot be negative.",errImport:"Invalid file — it must be JSON exported from this app.",imported:"Imported ✅",
 confirmDelete:n=>`Delete “${n}” permanently?`,confirmClear:"Clear completed shopping items?",
 history:(c,w,r)=>`History: ${c} consumed, ${w} wasted — waste rate ${r}%.`,
 notifyOn:"Alerts enabled — they appear when you open the app.",notifyOff:"Alerts are off or were blocked by the browser.",notifyTitle:"Fridge & Pantry Radar",
 footerNote:"Your data stays on your device. Always check the product label — dates here are the ones you entered.",
+asstTitle:"Sabouna AI",asstSub:"Fridge & Pantry Radar assistant · Programmer Mortada",asstOpen:"Open the Sabouna AI assistant",asstClose:"Close assistant",
+asstPh:"Ask about the project or your inventory…",asstSend:"Send",
+asstHello:"Hi! I'm Sabouna AI 🔴 I know everything about this project and can answer questions about your real current inventory — try a suggested question or type your own.",
+asstLimitsOff:"Without an AI key: I answer about this project and your current data only, and I don't know general questions outside the project.",
+asstLimitsOn:m=>`Connected to a real AI (model: ${m}) with your own key — questions outside the project are sent to it.`,
+asstConnect:"🔌 Connect a real AI with your key",asstBaseUrl:"Service URL (OpenAI-compatible)",asstModel:"Model",asstKey:"Your API key",
+asstKeyPh:"Paste your key here — it stays on your device only",
+asstKeyNote:"Your key is stored only in your browser (localStorage) and sent only to the AI service you choose, together with your question and an inventory summary. No ready-made key exists inside this app.",
+asstSaveKey:"Save connection",asstClearKey:"Delete key",asstKeySaved:"AI connection saved ✅",asstKeyCleared:"Key deleted from your device",
+asstKeyErr:"Enter a service URL starting with https://, a model name, and a key.",asstAiError:"Could not reach the AI service — check the URL, model, key and your connection, then try again.",
+asstFallback:"That's outside my knowledge of this project and your data, so I won't guess. Ask me about the app's features or your current inventory, or connect a real AI with your own key using the button below the chat to answer general questions.",
+asstChips:["What is this project?","How many items do I have?","What's expiring soon?","What's expired?","Waste rate?","Shopping list?","How do I add an item?"],
+ans_greet:"Hello! Ask me about the project, or about your current inventory, e.g. how many items do I have? What's expiring soon?",
+ans_identity:"I'm Sabouna AI, the Fridge & Pantry Radar assistant. I know the project's features and read your real current data to answer about it.",
+ans_maker:"This project's maker and developer is the programmer Mortada (المبرمج مرتضى).",
+ans_about:"This is Fridge & Pantry Radar: it tracks fridge, freezer and pantry food and expiry dates, warns you before food spoils, computes your waste rate from your real history, and includes a shopping list so you never buy what you already own. Your data stays on your device only, with no account or server.",
+ans_add:"To add an item: type its name in the Add form, choose location (fridge/freezer/pantry), category, quantity and unit, set the expiry date from the product label and the price if you like, then tap Add to inventory. Or tap a quick-add chip to fill the form with a typical duration you adjust to the label.",
+ans_dashboard:"The dashboard at the top shows real indicators from your data: total items, expiring within 3 days, already expired, value at risk (prices of soon/expired items), waste rate, and waiting to buy. It also has location distribution bars, status distribution, a waste gauge, a radar that blips on soon/expired items, and your recent activity with timestamps.",
+ans_expiry:"Statuses: Expired (date passed), Expires today, Expiring soon (within 3 days), OK (more than 3 days left), and No date if you entered none. Soonest expiry appears first in the inventory, and the bell shakes when you have expired items.",
+ans_wasteHow:"Waste rate = wasted ÷ (consumed + wasted) × 100, from your real history. Every time you tap Consumed or Spoiled/thrown on an item, the rate and the dashboard gauge update.",
+ans_shoppingHow:"Shopping list: type an item and tap Add, or tap To shop next to any stored item. Tick off bought items, copy the list with Copy list before shopping, and remove finished ones with Clear done. The number on the cart icon in the dashboard is how many are waiting to buy.",
+ans_actions:"Next to each item: + and − adjust quantity, Consumed logs it as eaten, Spoiled/thrown logs waste (raising your waste rate), To shop adds it to the shopping list, Edit changes its details, and Delete removes it permanently after confirmation.",
+ans_filter:"Above the inventory: search by name, filter by location or status, and sort by soonest expiry, name, newest, or highest price.",
+ans_data:"Your data is stored on this device only (localStorage) — no account, no server. In the Your data & history card you can export JSON for backup or CSV for spreadsheets, and import JSON exported from this app (it is validated before importing).",
+ans_notify:"The Browser alerts button asks for notification permission, so expired/soon alerts appear when you open the app. Honestly: the app cannot notify you while closed because it has no server.",
+ans_lang:"The language button at the top switches the whole interface between Arabic (RTL) and English (LTR), and your choice is saved on your device.",
+ans_connect:"To connect a real AI: tap the connect button below this chat and enter an OpenAI-compatible service URL, a model name, and your own API key. The key stays in your browser and is sent only to that service. Without a key I remain an expert on this project and your data only.",
+ans_privacy:"Your privacy: all inventory, shopping and activity data is stored locally on your device. Nothing is sent anywhere unless you connect an AI with your key, in which case your question and an inventory summary go only to the service you chose.",
+live_count:(n,f,z,p)=>`You currently have ${n} stored item(s): ${f} in the fridge, ${z} in the freezer, ${p} in the pantry.`,
+live_empty:"Your inventory is currently empty — add your first item with the form or a quick-add chip.",
+live_soonest:(name,days,expired)=>`The soonest to expire is “${name}” — ${days}.`+(expired?` Note: ${expired} already expired.`:""),
+live_soonList:list=>`Expiring within 3 days (or today): ${list}. Use these first.`,
+live_soonNone:"Nothing expires within 3 days right now — radar clear ✅",
+live_expiredList:list=>`Expired items: ${list}. Check them and throw away anything spoiled.`,
+live_expiredNone:"You have no expired items right now ✅",
+live_waste:(r,c,w)=>`Your real waste rate is ${r}% — ${c} consumed, ${w} wasted.`,
+live_wasteNone:"No consumed/wasted history yet, so no waste rate is computed. Log items as consumed or wasted and it will appear here.",
+live_risk:v=>`The value of food at risk (expiring soon or expired) is ${v}, based on the prices you entered.`,
+live_shop:(n,list)=>n>0?`Your shopping list has ${n} item(s) waiting to buy: ${list}.`:"Nothing is waiting on your shopping list.",
+live_loc:(loc,n)=>`You have ${n} item(s) in the ${loc}.`,
+live_history:(c,w)=>`Your history: ${c} consumed, ${w} wasted.`,
 presets:[["Milk","fridge","dairy",7],["Eggs","fridge","dairy",21],["Raw chicken","fridge","meat",2],["Bread","pantry","bakery",4],["Yogurt","fridge","dairy",10],["Cheese","fridge","dairy",21],["Leafy greens","fridge","veg",5],["Frozen peas","freezer","frozen",180],["Rice","pantry","dry",365],["Canned food","pantry","dry",540]]}
 };
 const LOCS=["fridge","freezer","pantry"],CATS=["dairy","meat","veg","fruit","bakery","drinks","frozen","dry","other"],UNITS=["pcs","pack","kg","g","l","ml"],STATUSES=["expired","today","soon","ok","nodate"];
+const EVENT_TYPES=["added","edited","deleted","consumed","wasted","shopAdd","shopDone","shopClear","imported"];
+/* animated inline SVG icons (stroke=currentColor, transform-animated via CSS) */
+const ICONS={
+fridge:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M6 9.5h12"/><path d="M9 5.5v1.6M9 12.5v2.4"/></svg>',
+freezer:'<svg class="snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 2.5v19M4 6.5l16 11M20 6.5l-16 11M12 2.5 9.5 5M12 2.5 14.5 5M12 21.5 9.5 19M12 21.5l2.5-2.5"/></svg>',
+pantry:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 12h16M12 4v16M8.5 8h.1M15.5 16h.1"/></svg>',
+cart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17.5" cy="20" r="1.6"/><path d="M2.5 3.5h2l2.6 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 7H6"/></svg>',
+bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg>',
+chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5 9.5 17.5 19.5 6.5"/></svg>',
+trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="lid"><path d="M4 6.5h16M9.5 6.5v-2h5v2"/></g><path d="M6 6.5 7 20a1.5 1.5 0 0 0 1.5 1.4h7A1.5 1.5 0 0 0 17 20l1-13.5M10 10.5v6M14 10.5v6"/></svg>',
+edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4z"/></svg>',
+box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>'
+};
 const KEY="fridge-pantry-radar-v1";
 let lang=localStorage.getItem(KEY+"-lang")||"ar";
 let state=load(); let editingId=null;
-function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&Array.isArray(s.history)&&Array.isArray(s.shopping))return s;}catch(e){}return{items:[],history:[],shopping:[]};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&Array.isArray(s.history)&&Array.isArray(s.shopping)){if(!Array.isArray(s.events))s.events=[];return s;}}catch(e){}return{items:[],history:[],shopping:[],events:[]};}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function logEvent(type,name){if(!Array.isArray(state.events))state.events=[];state.events.unshift({id:uid(),type,name:String(name||""),ts:Date.now()});state.events=state.events.slice(0,30);}
 const $=id=>document.getElementById(id);
 const t=()=>I18N[lang];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-function parseDate(v){if(!v)return null;const p=v.split("-").map(Number);if(p.length!==3||p.some(isNaN))return null;return new Date(p[0],p[1]-1,p[2]);}
+const reducedMotion=()=>window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function parseDate(v){if(!v)return null;const p=String(v).split("-").map(Number);if(p.length!==3||p.some(isNaN))return null;return new Date(p[0],p[1]-1,p[2]);}
 function todayStart(){const d=new Date();d.setHours(0,0,0,0);return d;}
 function daysLeft(item,now){const d=parseDate(item.expiry);if(!d)return null;const base=now?new Date(now):todayStart();base.setHours(0,0,0,0);return Math.round((d-base)/86400000);}
 function statusOf(item,now){const n=daysLeft(item,now);if(n===null)return"nodate";if(n<0)return"expired";if(n===0)return"today";if(n<=3)return"soon";return"ok";}
@@ -247,7 +687,26 @@ function computeStats(items,history,now){
   const c=history.filter(h=>h.action==="consumed").length,w=history.filter(h=>h.action==="wasted").length;
   return{total:items.length,soon,expired,risk:Math.round(risk*100)/100,consumed:c,wasted:w,wasteRate:(c+w)?Math.round(w/(c+w)*100):0};
 }
+function computeDashboard(items,history,shopping,now){
+  const s=computeStats(items,history,now);
+  const byLoc={fridge:0,freezer:0,pantry:0},byStatus={expired:0,today:0,soon:0,ok:0,nodate:0};
+  for(const it of items){if(byLoc[it.loc]!==undefined)byLoc[it.loc]++;byStatus[statusOf(it,now)]++;}
+  const shopPending=shopping.filter(x=>!x.done).length,shopDone=shopping.filter(x=>x.done).length;
+  return{...s,byLoc,byStatus,shopPending,shopDone,hasHistory:(s.consumed+s.wasted)>0};
+}
 function fmtNum(n){return Number(n).toLocaleString(lang==="ar"?"ar-IQ":"en-US",{maximumFractionDigits:2});}
+/* animated counter: counts from previously shown real value to the new real value */
+function animateCounter(el,value,format){
+  const from=typeof el._val==="number"?el._val:0;el._val=value;
+  if(reducedMotion()||from===value){el.textContent=format(value);return;}
+  const start=performance.now(),dur=650;
+  cancelAnimationFrame(el._raf);
+  const step=now=>{const p=Math.min(1,(now-start)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=format(from+(value-from)*e);
+    if(p<1)el._raf=requestAnimationFrame(step);else el.textContent=format(value);};
+  el._raf=requestAnimationFrame(step);
+}
+function retrigger(el,cls){if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);}
 let toastTimer=null;
 function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
 function fillSelect(el,values,labelFn,keepAll){
@@ -257,18 +716,19 @@ function fillSelect(el,values,labelFn,keepAll){
   if([...el.options].some(o=>o.value===prev))el.value=prev;
 }
 function applyLang(){
-  document.documentElement.lang=lang;document.documentElement.dir=t().dir;document.title=t().title.replace(/^\S+\s/,"");
+  document.documentElement.lang=lang;document.documentElement.dir=t().dir;document.title=t().title;
   document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t()[el.dataset.i18n]||"";});
   $("langBtn").textContent=t().langBtn;$("statsBar").setAttribute("aria-label",t().statsLabel);
+  $("dashboard").setAttribute("aria-label",t().dashTitle);
   $("fName").placeholder=lang==="ar"?"مثال: حليب":"e.g. Milk";
   $("search").placeholder=t().search;$("shopInput").placeholder=t().shopPh;
-  $("shopAdd").textContent=t().shopAddBtn;$("shopCopy").textContent=t().copyList;$("shopClear").textContent=t().clearDone;
+  $("shopAdd").innerHTML=ICONS.plus+esc(t().shopAddBtn);$("shopCopy").textContent=t().copyList;$("shopClear").textContent=t().clearDone;
   $("exportJson").textContent=t().exportJson;$("exportCsv").textContent=t().exportCsv;$("importBtn").textContent=t().importJson;$("notifyBtn").textContent=t().notify;
   $("cancelEdit").textContent=t().cancel;
   fillSelect($("fLoc"),LOCS,v=>t()["loc_"+v]);fillSelect($("fCat"),CATS,v=>t()["cat_"+v]);fillSelect($("fUnit"),UNITS,v=>t()["unit_"+v]);
   fillSelect($("filterLoc"),LOCS,v=>t()["loc_"+v],true);fillSelect($("filterStatus"),STATUSES,v=>t()["st_"+v],true);
   fillSelect($("sortBy"),["expiry","name","newest","price"],v=>t()["sort_"+v]);
-  renderPresets();render();
+  renderPresets();render();renderAssistant();
 }
 function renderPresets(){
   $("presets").innerHTML=t().presets.map((p,i)=>`<button type="button" class="chip" data-preset="${i}">${esc(p[0])}</button>`).join("");
@@ -290,68 +750,135 @@ function visibleItems(){
   else if(sort==="price")arr.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
   return arr;
 }
+const STATUS_COLORS={expired:"#dc2626",today:"#f97316",soon:"#f59e0b",ok:"#0a8a5f",nodate:"#cbd5e1"};
+const EVENT_ICON={added:["plus",""],edited:["edit","amber"],deleted:["trash","bad"],consumed:["check",""],wasted:["trash","bad"],shopAdd:["cart","sky"],shopDone:["check","sky"],shopClear:["trash","sky"],imported:["box","amber"]};
+function renderDashboard(d){
+  animateCounter($("stTotal"),d.total,v=>fmtNum(Math.round(v)));
+  animateCounter($("stSoon"),d.soon,v=>fmtNum(Math.round(v)));
+  animateCounter($("stExpired"),d.expired,v=>fmtNum(Math.round(v)));
+  animateCounter($("stRisk"),d.risk,v=>fmtNum(v));
+  animateCounter($("stShop"),d.shopPending,v=>fmtNum(Math.round(v)));
+  if(d.hasHistory)animateCounter($("stWaste"),d.wasteRate,v=>fmtNum(Math.round(v))+"%");
+  else{$("stWaste")._val=0;$("stWaste").textContent="—";}
+  /* bell shake + badge when expired exist */
+  $("bellWrap").classList.toggle("shake",d.expired>0);
+  const bb=$("bellBadge");bb.hidden=d.expired===0;bb.textContent=fmtNum(d.expired);
+  const cb=$("cartBadge");cb.hidden=d.shopPending===0;cb.textContent=fmtNum(d.shopPending);
+  /* radar blips = real soon/expired items (max 8 shown) */
+  const flagged=state.items.filter(it=>["expired","today","soon"].includes(statusOf(it))).slice(0,8);
+  $("radarBlips").innerHTML=flagged.map((it,i)=>{
+    const ang=(i*47+25)*Math.PI/180,rad=26+((i*29)%58);
+    const x=50+rad*.46*Math.cos(ang),y=50+rad*.46*Math.sin(ang);
+    return `<span class="blip ${statusOf(it)==="expired"?"expired":"soon"}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;animation-delay:${i*220}ms" title="${esc(it.name)}"></span>`;
+  }).join("");
+  $("radarCaption").textContent=(d.soon+d.expired)>0?t().radarAlert(d.soon,d.expired):t().radarClear;
+  /* location bars */
+  $("locBars").innerHTML=LOCS.map(loc=>{
+    const n=d.byLoc[loc],pct=d.total?Math.round(n/d.total*100):0,frac=d.total?n/d.total:0;
+    return `<div class="loc-row"><span class="loc-name">${ICONS[loc]}${esc(t()["locShort_"+loc])}</span>
+      <span class="bar"><i class="${loc}" data-frac="${frac}"></i></span>
+      <span class="loc-num">${fmtNum(n)} <small>· ${fmtNum(pct)}%</small></span></div>`;
+  }).join("");
+  requestAnimationFrame(()=>$("locBars").querySelectorAll(".bar i").forEach(b=>{b.style.transform=`scaleX(${b.dataset.frac})`;}));
+  $("locEmpty").hidden=d.total>0;$("locEmpty").textContent=t().locEmpty;
+  /* status distribution */
+  $("statusStack").innerHTML=STATUSES.filter(s=>d.byStatus[s]>0).map(s=>
+    `<i class="s-${s}" style="width:${d.total?d.byStatus[s]/d.total*100:0}%"></i>`).join("");
+  $("statusLegend").innerHTML=STATUSES.map(s=>
+    `<div><span class="dot" style="background:${STATUS_COLORS[s]}"></span>${esc(t()["st_"+s])}<b>${fmtNum(d.byStatus[s])}</b></div>`).join("");
+  $("statusEmpty").hidden=d.total>0;$("statusEmpty").textContent=t().statusEmpty;
+  /* waste gauge ring */
+  const C=2*Math.PI*45,ring=$("wasteRing");
+  ring.style.strokeDasharray=C;
+  ring.style.strokeDashoffset=d.hasHistory?C*(1-d.wasteRate/100):C;
+  $("wasteCenter").textContent=d.hasHistory?fmtNum(d.wasteRate)+"%":"—";
+  $("wasteSide").innerHTML=d.hasHistory?t().wasteSide(fmtNum(d.consumed),fmtNum(d.wasted)):esc(t().wasteNone);
+  /* activity log */
+  const evs=Array.isArray(state.events)?state.events.slice(0,8):[];
+  $("activityList").innerHTML=evs.map((ev,i)=>{
+    const meta=EVENT_ICON[ev.type]||["box",""],fn=t()["ev_"+ev.type];
+    const when=new Date(ev.ts).toLocaleString(lang==="ar"?"ar-IQ":"en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
+    return `<li style="--d:${Math.min(i*50,350)}ms"><span class="act-ico ${meta[1]}">${ICONS[meta[0]]}</span><span class="act-txt">${esc(fn?fn(ev.name):ev.name)}</span><span class="act-time">${esc(when)}</span></li>`;
+  }).join("");
+  $("activityEmpty").hidden=evs.length>0;$("activityEmpty").textContent=t().activityEmpty;
+}
 function render(){
-  const s=computeStats(state.items,state.history);
-  $("stTotal").textContent=fmtNum(s.total);$("stSoon").textContent=fmtNum(s.soon);$("stExpired").textContent=fmtNum(s.expired);$("stRisk").textContent=fmtNum(s.risk);
+  const d=computeDashboard(state.items,state.history,state.shopping);
+  renderDashboard(d);
   const alert=$("alert");
-  if(s.expired>0){alert.className="alert show red";alert.textContent=t().alertExpired(s.expired);}
-  else if(s.soon>0){alert.className="alert show amber";alert.textContent=t().alertSoon(s.soon);}
-  else{alert.className="alert";alert.textContent="";}
-  $("historyLine").textContent=t().history(s.consumed,s.wasted,s.wasteRate);
+  if(d.expired>0){alert.className="alert show red";alert.innerHTML=ICONS.bell+`<span>${esc(t().alertExpired(d.expired))}</span>`;}
+  else if(d.soon>0){alert.className="alert show amber";alert.innerHTML=ICONS.bell+`<span>${esc(t().alertSoon(d.soon))}</span>`;}
+  else{alert.className="alert";alert.innerHTML="";}
+  $("historyLine").textContent=t().history(d.consumed,d.wasted,d.wasteRate);
   $("formTitle").textContent=editingId?t().editTitle:t().addTitle;
-  $("saveBtn").textContent=editingId?t().saveEdit:t().save;
+  $("saveBtn").innerHTML=(editingId?ICONS.check:ICONS.plus)+esc(editingId?t().saveEdit:t().save);
   $("cancelEdit").style.display=editingId?"block":"none";
   const items=visibleItems(),list=$("list");
-  if(state.items.length===0)list.innerHTML=`<div class="empty"><b>${esc(t().emptyTitle)}</b>${esc(t().emptyBody)}</div>`;
-  else if(items.length===0)list.innerHTML=`<div class="empty"><b>${esc(t().noMatchTitle)}</b>${esc(t().noMatchBody)}</div>`;
-  else list.innerHTML=items.map(it=>{
+  if(state.items.length===0)list.innerHTML=`<div class="empty">${ICONS.fridge}<b>${esc(t().emptyTitle)}</b>${esc(t().emptyBody)}</div>`;
+  else if(items.length===0)list.innerHTML=`<div class="empty">${ICONS.box}<b>${esc(t().noMatchTitle)}</b>${esc(t().noMatchBody)}</div>`;
+  else list.innerHTML=items.map((it,idx)=>{
     const st=statusOf(it),n=daysLeft(it);
     const dateLine=it.expiry?`${esc(t().expiresOn)} ${esc(it.expiry)} · ${esc(t().daysLeft(n))}`:esc(t().noDate);
-    return `<article class="item ${st}">
-      <div class="item-top"><div><h3>${esc(it.name)}</h3>
+    return `<article class="item ${st}" data-item-id="${it.id}" style="--d:${Math.min(idx*45,360)}ms">
+      <div class="item-top"><div><h3>${ICONS[it.loc]||ICONS.box}${esc(it.name)}</h3>
       <div class="meta">${esc(t()["loc_"+it.loc]||it.loc)} · ${esc(t()["cat_"+it.cat]||it.cat)} · ${dateLine}${it.price?` · ${esc(t().priceLbl)} ${fmtNum(it.price)}`:""}${it.note?`<br>${esc(it.note)}`:""}</div></div>
       <span class="badge ${st}">${esc(t()["st_"+st])}</span></div>
       <div class="actions">
         <span class="qty"><button type="button" data-act="dec" data-id="${it.id}" ${Number(it.qty)<=1?"disabled":""} aria-label="-">−</button>${fmtNum(it.qty)} ${esc(t()["unit_"+it.unit]||it.unit)}<button type="button" data-act="inc" data-id="${it.id}" aria-label="+">+</button></span>
-        <button type="button" class="btn small" data-act="consumed" data-id="${it.id}">${esc(t().consumed)}</button>
-        <button type="button" class="btn small ghost" data-act="wasted" data-id="${it.id}">${esc(t().wasted)}</button>
-        <button type="button" class="btn small ghost" data-act="shop" data-id="${it.id}">${esc(t().toShop)}</button>
-        <button type="button" class="btn small ghost" data-act="edit" data-id="${it.id}">${esc(t().edit)}</button>
-        <button type="button" class="btn small danger" data-act="del" data-id="${it.id}">${esc(t().del)}</button>
+        <button type="button" class="btn small" data-act="consumed" data-id="${it.id}">${ICONS.check}${esc(t().consumed)}</button>
+        <button type="button" class="btn small ghost" data-act="wasted" data-id="${it.id}">${ICONS.trash}${esc(t().wasted)}</button>
+        <button type="button" class="btn small ghost" data-act="shop" data-id="${it.id}">${ICONS.cart}${esc(t().toShop)}</button>
+        <button type="button" class="btn small ghost" data-act="edit" data-id="${it.id}">${ICONS.edit}${esc(t().edit)}</button>
+        <button type="button" class="btn small danger" data-act="del" data-id="${it.id}">${ICONS.trash}${esc(t().del)}</button>
       </div></article>`;
   }).join("");
   list.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>itemAction(b.dataset.act,b.dataset.id));
   const shop=$("shopList");
   if(state.shopping.length===0)shop.innerHTML=`<p class="hint">${esc(t().shopEmpty)}</p>`;
-  else shop.innerHTML=state.shopping.map(si=>`<div class="shop-item ${si.done?"done":""}">
+  else shop.innerHTML=state.shopping.map((si,idx)=>`<div class="shop-item ${si.done?"done":""}" data-shop-row="${si.id}" style="--d:${Math.min(idx*40,320)}ms">
     <input type="checkbox" data-shop="${si.id}" ${si.done?"checked":""} aria-label="${esc(si.name)}">
     <span class="name">${esc(si.name)}</span>
-    <button type="button" class="btn small danger" data-shopdel="${si.id}" aria-label="${esc(t().del)}: ${esc(si.name)}">✕</button></div>`).join("");
-  shop.querySelectorAll("[data-shop]").forEach(c=>c.onchange=()=>{const si=state.shopping.find(x=>x.id===c.dataset.shop);if(si){si.done=c.checked;save();render();}});
-  shop.querySelectorAll("[data-shopdel]").forEach(b=>b.onclick=()=>{state.shopping=state.shopping.filter(x=>x.id!==b.dataset.shopdel);save();render();});
+    <button type="button" class="btn small danger" data-shopdel="${si.id}" aria-label="${esc(t().del)}: ${esc(si.name)}">${ICONS.trash}</button></div>`).join("");
+  shop.querySelectorAll("[data-shop]").forEach(c=>c.onchange=()=>{const si=state.shopping.find(x=>x.id===c.dataset.shop);if(si){si.done=c.checked;if(c.checked)logEvent("shopDone",si.name);save();render();}});
+  shop.querySelectorAll("[data-shopdel]").forEach(b=>b.onclick=()=>{
+    const row=shop.querySelector(`[data-shop-row="${b.dataset.shopdel}"]`);
+    const commit=()=>{state.shopping=state.shopping.filter(x=>x.id!==b.dataset.shopdel);save();render();};
+    if(row&&!reducedMotion()){row.classList.add("leaving");setTimeout(commit,190);}else commit();
+  });
 }
 function resetForm(){editingId=null;$("itemForm").reset();$("fQty").value=1;render();}
+function animateItemOut(id,commit){
+  const el=document.querySelector(`[data-item-id="${id}"]`);
+  if(!el||reducedMotion()||el.classList.contains("leaving")){if(el&&el.classList.contains("leaving"))return;commit();return;}
+  el.classList.add("leaving");setTimeout(commit,210);
+}
 function itemAction(act,id){
   const it=state.items.find(x=>x.id===id);if(!it)return;
   if(act==="inc"){it.qty=Math.round((Number(it.qty)+1)*100)/100;save();render();}
   else if(act==="dec"){if(Number(it.qty)>1){it.qty=Math.round((Number(it.qty)-1)*100)/100;save();render();}}
   else if(act==="consumed"||act==="wasted"){
-    state.items=state.items.filter(x=>x.id!==id);
-    state.history.push({id:uid(),name:it.name,action:act,date:new Date().toISOString(),qty:it.qty,price:it.price||0});
-    if(editingId===id)editingId=null;
-    save();render();toast(act==="consumed"?t().markedConsumed:t().markedWasted);
+    animateItemOut(id,()=>{
+      state.items=state.items.filter(x=>x.id!==id);
+      state.history.push({id:uid(),name:it.name,action:act,date:new Date().toISOString(),qty:it.qty,price:it.price||0});
+      logEvent(act,it.name);
+      if(editingId===id)editingId=null;
+      save();render();toast(act==="consumed"?t().markedConsumed:t().markedWasted);
+    });
   }
   else if(act==="shop"){addShopping(it.name);toast(t().inShop);}
   else if(act==="edit"){
     editingId=id;$("fName").value=it.name;$("fLoc").value=it.loc;$("fCat").value=it.cat;$("fQty").value=it.qty;$("fUnit").value=it.unit;$("fExpiry").value=it.expiry||"";$("fPrice").value=it.price||"";$("fNote").value=it.note||"";
-    render();window.scrollTo({top:0,behavior:"smooth"});$("fName").focus();
+    render();window.scrollTo({top:0,behavior:reducedMotion()?"auto":"smooth"});$("fName").focus();
   }
-  else if(act==="del"){if(confirm(t().confirmDelete(it.name))){state.items=state.items.filter(x=>x.id!==id);if(editingId===id)editingId=null;save();render();toast(t().deleted);}}
+  else if(act==="del"){if(confirm(t().confirmDelete(it.name)))animateItemOut(id,()=>{state.items=state.items.filter(x=>x.id!==id);logEvent("deleted",it.name);if(editingId===id)editingId=null;save();render();toast(t().deleted);});}
 }
 function addShopping(name){
   name=String(name||"").trim();if(!name)return false;
-  if(!state.shopping.some(s=>!s.done&&s.name.toLowerCase()===name.toLowerCase()))state.shopping.push({id:uid(),name,done:false});
-  save();render();return true;
+  const isNew=!state.shopping.some(s=>!s.done&&s.name.toLowerCase()===name.toLowerCase());
+  if(isNew){state.shopping.push({id:uid(),name,done:false});logEvent("shopAdd",name);}
+  save();render();
+  if(isNew){retrigger($("cartBadge"),"pulse");retrigger($("cartIcon"),"pop");}
+  return true;
 }
 $("itemForm").addEventListener("submit",e=>{
   e.preventDefault();
@@ -360,8 +887,8 @@ $("itemForm").addEventListener("submit",e=>{
   if(!(qty>0)){toast(t().errQty);$("fQty").focus();return;}
   if(!(price>=0)){toast(t().errPrice);$("fPrice").focus();return;}
   const data={name,loc:$("fLoc").value,cat:$("fCat").value,qty,unit:$("fUnit").value,expiry:$("fExpiry").value||"",price,note:$("fNote").value.trim()};
-  if(editingId){const it=state.items.find(x=>x.id===editingId);if(it)Object.assign(it,data);toast(t().updated);}
-  else{state.items.push({id:uid(),created:Date.now(),...data});toast(t().added);}
+  if(editingId){const it=state.items.find(x=>x.id===editingId);if(it)Object.assign(it,data);logEvent("edited",name);toast(t().updated);}
+  else{state.items.push({id:uid(),created:Date.now(),...data});logEvent("added",name);toast(t().added);}
   save();resetForm();
 });
 $("cancelEdit").onclick=resetForm;
@@ -369,7 +896,7 @@ $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem(KEY+"-
 ["search","filterLoc","filterStatus","sortBy"].forEach(id=>$(id).addEventListener("input",render));
 $("shopAdd").onclick=()=>{if(addShopping($("shopInput").value))$("shopInput").value="";};
 $("shopInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("shopAdd").click();}});
-$("shopClear").onclick=()=>{if(state.shopping.some(s=>s.done)&&confirm(t().confirmClear)){state.shopping=state.shopping.filter(s=>!s.done);save();render();}};
+$("shopClear").onclick=()=>{if(state.shopping.some(s=>s.done)&&confirm(t().confirmClear)){state.shopping=state.shopping.filter(s=>!s.done);logEvent("shopClear","");save();render();}};
 $("shopCopy").onclick=async()=>{
   const text=state.shopping.filter(s=>!s.done).map(s=>"• "+s.name).join("\n");
   if(!text){toast(t().shopEmpty);return;}
@@ -396,12 +923,13 @@ function validateImport(s){
   }
   return{items,
     history:s.history.filter(h=>h&&(h.action==="consumed"||h.action==="wasted")).map(h=>({id:String(h.id||uid()),name:String(h.name||""),action:h.action,date:String(h.date||""),qty:Math.max(0,Number(h.qty)||0),price:Math.max(0,Number(h.price)||0)})),
-    shopping:s.shopping.filter(si=>si&&typeof si.name==="string"&&si.name.trim()).map(si=>({id:String(si.id||uid()),name:si.name.slice(0,80),done:!!si.done}))};
+    shopping:s.shopping.filter(si=>si&&typeof si.name==="string"&&si.name.trim()).map(si=>({id:String(si.id||uid()),name:si.name.slice(0,80),done:!!si.done})),
+    events:(Array.isArray(s.events)?s.events:[]).filter(ev=>ev&&EVENT_TYPES.includes(ev.type)).slice(0,30).map(ev=>({id:String(ev.id||uid()),type:ev.type,name:String(ev.name||"").slice(0,80),ts:Number(ev.ts)||Date.now()}))};
 }
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").addEventListener("change",async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
-  try{const parsed=validateImport(JSON.parse(await f.text()));if(!parsed)throw new Error("bad");state=parsed;editingId=null;save();render();toast(t().imported);}
+  try{const parsed=validateImport(JSON.parse(await f.text()));if(!parsed)throw new Error("bad");state=parsed;logEvent("imported","");editingId=null;save();render();toast(t().imported);}
   catch(err){toast(t().errImport);}
 });
 function maybeNotify(){
@@ -416,8 +944,160 @@ $("notifyBtn").onclick=async()=>{
   toast(p==="granted"?t().notifyOn:t().notifyOff);
   if(p==="granted")maybeNotify();
 };
+/* ================= Sabouna AI assistant ================= */
+const AI_KEY=KEY+"-ai";
+function fmtNumL(n,lng){return Number(n).toLocaleString(lng==="ar"?"ar-IQ":"en-US",{maximumFractionDigits:2});}
+/* pupil offset: direction toward pointer, magnitude grows with distance, clamped inside the eye */
+function gazeOffset(dx,dy,max){
+  max=max||5;const dist=Math.hypot(dx,dy);
+  if(!dist)return{x:0,y:0};
+  const mag=Math.min(max,dist/120*max);
+  return{x:dx/dist*mag,y:dy/dist*mag};
+}
+function aiConfig(){try{const c=JSON.parse(localStorage.getItem(AI_KEY));if(c&&c.baseUrl&&c.model&&c.key)return c;}catch(e){}return null;}
+/* Real knowledge base + live-state answers. Returns null when it honestly doesn't know. */
+function answerQuestion(rawQ,lng){
+  lng=lng||lang;const L=I18N[lng],q=String(rawQ||"").toLowerCase().trim();
+  if(!q)return null;
+  const d=computeDashboard(state.items,state.history,state.shopping);
+  const byDays=[...state.items].filter(it=>daysLeft(it)!==null).sort((a,b)=>daysLeft(a)-daysLeft(b));
+  const names=arr=>arr.map(it=>`«${it.name}»`).join(lng==="ar"?"، ":", ");
+  const has=(...res)=>res.some(r=>r.test(q));
+  if(has(/^(hi|hello|hey|مرحبا|مرحباً|سلام|هلا|اهلا|أهلا)\b/))return L.ans_greet;
+  if(has(/اسمك|من انت|من أنت|who are you|your name|صابونة|sabouna/))return L.ans_identity;
+  if(has(/من صنع|من طوّر|من طور|من عمل|who made|who developed|developer|المبرمج|mortada|مرتضى/))return L.ans_maker;
+  /* --- live data questions (computed from actual state) --- */
+  if(has(/كم.*(ثلاجة|مجمّدة|مجمدة|مخزن)|how many.*(fridge|freezer|pantry)/)){
+    const loc=/ثلاجة|fridge/.test(q)?"fridge":/مجمّدة|مجمدة|freezer/.test(q)?"freezer":"pantry";
+    return L.live_loc(L["locShort_"+loc],fmtNumL(d.byLoc[loc],lng));
+  }
+  if(has(/كم.*(عندي|صنف|منتج|غرض)|عدد الأصناف|how many items|total items/))
+    return d.total===0?L.live_empty:L.live_count(fmtNumL(d.total,lng),fmtNumL(d.byLoc.fridge,lng),fmtNumL(d.byLoc.freezer,lng),fmtNumL(d.byLoc.pantry,lng));
+  if(has(/أقرب.*انتهاء|اقرب.*انتهاء|ينتهي أول|ينتهي اول|soonest|expire.*first|first.*expire/)){
+    if(!byDays.length)return L.live_empty;
+    const upcoming=byDays.find(it=>daysLeft(it)>=0),expired=byDays.filter(it=>daysLeft(it)<0);
+    if(!upcoming)return L.live_expiredList(names(expired));
+    return L.live_soonest(upcoming.name,L.daysLeft(daysLeft(upcoming)),expired.length?names(expired):"");
+  }
+  if(has(/نسبة الهدر|waste rate|waste %|هدر.*كم|كم.*هدر/))
+    return d.hasHistory?L.live_waste(fmtNumL(d.wasteRate,lng),fmtNumL(d.consumed,lng),fmtNumL(d.wasted,lng)):L.live_wasteNone;
+  if(has(/قيمة.*خطر|value at risk|at risk/))return L.live_risk(fmtNumL(d.risk,lng));
+  if(has(/كم استهلكت|كم تلف|سجلّي|سجلي|how many consumed|how many wasted|my history/))
+    return L.live_history(fmtNumL(d.consumed,lng),fmtNumL(d.wasted,lng));
+  if(has(/شنو المنتهي|ما المنتهي|الأصناف المنتهية|المنتهية عندي|what.*expired|expired items|which.*expired/)){
+    const ex=state.items.filter(it=>statusOf(it)==="expired");
+    return ex.length?L.live_expiredList(names(ex)):L.live_expiredNone;
+  }
+  if(has(/شنو ينتهي|ما ينتهي|ينتهي قريب|expiring soon|expire soon|what.*expir/)){
+    const sn=byDays.filter(it=>["today","soon"].includes(statusOf(it)));
+    return sn.length?L.live_soonList(sn.map(it=>`«${it.name}» (${L.daysLeft(daysLeft(it))})`).join(lng==="ar"?"، ":", ")):L.live_soonNone;
+  }
+  if(has(/قائمة التسوّق|قائمة التسوق|شنو اشتري|شنو أشتري|shopping list|what.*buy|to buy/)){
+    const pend=state.shopping.filter(s=>!s.done);
+    return L.live_shop(pend.length,names(pend));
+  }
+  /* --- project knowledge --- */
+  if(has(/شنو هذا المشروع|ما هذا المشروع|عن المشروع|what is this|about.*(project|app)|this project|this app/))return L.ans_about;
+  if(has(/شلون أضيف|كيف أضيف|اضافة صنف|إضافة صنف|how.*add|add an item|quick add|إضافة سريعة/))return L.ans_add;
+  if(has(/لوحة|dashboard|مؤشرات|indicators|الرادار|radar/))return L.ans_dashboard;
+  if(has(/يعني|معنى|حالات|status|expired mean|soon mean|انتهاء الصلاحية/))return L.ans_expiry;
+  if(has(/هدر|waste/))return L.ans_wasteHow;
+  if(has(/تسوّق|تسوق|shopping|cart|سلة/))return L.ans_shoppingHow;
+  if(has(/استُهلك|استهلك|تلف|حذف|تعديل|كمية|consumed|delete|edit|quantity/))return L.ans_actions;
+  if(has(/بحث|فلتر|ترتيب|search|filter|sort/))return L.ans_filter;
+  if(has(/تصدير|استيراد|export|import|csv|json|نسخ احتياطي|backup/))return L.ans_data;
+  if(has(/تنبيه|اشعار|إشعار|notif|alert/))return L.ans_notify;
+  if(has(/لغة|language|english|عربي/))return L.ans_lang;
+  if(has(/مفتاح|\bapi\b|ذكاء اصطناعي|connect.*\bai\b|real ai|ربط/))return L.ans_connect;
+  if(has(/خصوصية|بياناتي|privacy|my data|localstorage/))return L.ans_privacy;
+  return null;
+}
+async function askRealAI(q){
+  const cfg=aiConfig();if(!cfg)return null;
+  const d=computeDashboard(state.items,state.history,state.shopping);
+  const summary={total:d.total,byLocation:d.byLoc,byStatus:d.byStatus,expiringSoon:d.soon,expired:d.expired,
+    valueAtRisk:d.risk,wasteRate:d.hasHistory?d.wasteRate:null,consumed:d.consumed,wasted:d.wasted,
+    shoppingPending:state.shopping.filter(s=>!s.done).map(s=>s.name),
+    items:state.items.map(it=>({name:it.name,loc:it.loc,expiry:it.expiry||null,status:statusOf(it)}))};
+  const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+  try{
+    const res=await fetch(cfg.baseUrl.replace(/\/+$/,"")+"/chat/completions",{
+      method:"POST",signal:ctrl.signal,
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
+      body:JSON.stringify({model:cfg.model,messages:[
+        {role:"system",content:"You are Sabouna AI, assistant inside the Fridge & Pantry Radar app by programmer Mortada. Answer helpfully and briefly in the user's language. Live inventory summary (real user data): "+JSON.stringify(summary)},
+        {role:"user",content:q}]})});
+    if(!res.ok)throw new Error("http "+res.status);
+    const data=await res.json();
+    const text=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(!text)throw new Error("empty");
+    return String(text).trim();
+  }finally{clearTimeout(timer);}
+}
+let sabOpen=false,sabLang=null;
+function sabAddMsg(text,who){
+  const div=document.createElement("div");div.className="sab-msg "+who;div.textContent=text;
+  $("sabMsgs").appendChild(div);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return div;
+}
+function renderAssistant(){
+  $("sabBall").setAttribute("aria-label",t().asstOpen);
+  $("sabClose").setAttribute("aria-label",t().asstClose);
+  $("sabPanel").setAttribute("aria-label",t().asstTitle);
+  $("sabInput").placeholder=t().asstPh;$("sabSend").textContent=t().asstSend;
+  $("sabConnectBtn").textContent=t().asstConnect;
+  $("aiSave").textContent=t().asstSaveKey;$("aiClear").textContent=t().asstClearKey;
+  $("aiKey").placeholder=t().asstKeyPh;
+  const cfg=aiConfig();
+  $("sabLimits").textContent=cfg?t().asstLimitsOn(cfg.model):t().asstLimitsOff;
+  if(cfg&&document.activeElement!==$("aiKey")){$("aiBase").value=cfg.baseUrl;$("aiModel").value=cfg.model;}
+  $("sabChips").innerHTML=t().asstChips.map(c=>`<button type="button" class="sab-chip">${esc(c)}</button>`).join("");
+  $("sabChips").querySelectorAll(".sab-chip").forEach((b,i)=>b.onclick=()=>sabAsk(t().asstChips[i]));
+  if(sabLang!==lang){sabLang=lang;$("sabMsgs").innerHTML="";sabAddMsg(t().asstHello,"bot");}
+}
+async function sabAsk(q){
+  q=String(q||"").trim();if(!q)return;
+  sabAddMsg(q,"user");
+  const local=answerQuestion(q);
+  if(local!==null){sabAddMsg(local,"bot");return;}
+  if(aiConfig()){
+    const typing=document.createElement("div");typing.className="sab-msg bot typing";typing.innerHTML="<i></i><i></i><i></i>";
+    $("sabMsgs").appendChild(typing);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+    try{sabAddMsg(await askRealAI(q),"bot");}
+    catch(e){sabAddMsg(t().asstAiError,"bot");}
+    typing.remove();
+  }else sabAddMsg(t().asstFallback,"bot");
+}
+function sabToggle(open){
+  sabOpen=open===undefined?!sabOpen:open;
+  $("sabPanel").classList.toggle("open",sabOpen);
+  $("sabBall").setAttribute("aria-expanded",String(sabOpen));
+  if(sabOpen)$("sabInput").focus();
+}
+$("sabBall").onclick=()=>sabToggle();
+$("sabClose").onclick=()=>sabToggle(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sabOpen)sabToggle(false);});
+$("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";sabAsk(v);});
+$("sabConnectBtn").onclick=()=>$("sabSettings").classList.toggle("open");
+$("aiSave").onclick=()=>{
+  const baseUrl=$("aiBase").value.trim(),model=$("aiModel").value.trim(),key=$("aiKey").value.trim();
+  if(!(/^https:\/\//.test(baseUrl)||/^http:\/\/(localhost|127\.0\.0\.1)/.test(baseUrl))||!model||!key){toast(t().asstKeyErr);return;}
+  localStorage.setItem(AI_KEY,JSON.stringify({baseUrl,model,key}));
+  $("aiKey").value="";renderAssistant();toast(t().asstKeySaved);
+};
+$("aiClear").onclick=()=>{localStorage.removeItem(AI_KEY);$("aiKey").value="";renderAssistant();toast(t().asstKeyCleared);};
+/* eyes really follow pointer / touch, clamped inside the eyes */
+function sabGaze(clientX,clientY){
+  if(reducedMotion())return;
+  const r=$("sabBall").getBoundingClientRect();
+  const o=gazeOffset(clientX-(r.left+r.width/2),clientY-(r.top+r.height/2),5);
+  $("sabBall").style.setProperty("--px",o.x.toFixed(2)+"px");
+  $("sabBall").style.setProperty("--py",o.y.toFixed(2)+"px");
+}
+window.addEventListener("pointermove",e=>sabGaze(e.clientX,e.clientY),{passive:true});
+window.addEventListener("touchmove",e=>{if(e.touches&&e.touches[0])sabGaze(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
 applyLang();maybeNotify();
-window.__APP__={daysLeft,statusOf,computeStats,validateImport,I18N,LOCS,CATS,UNITS,getState:()=>state};
+window.__APP__={daysLeft,statusOf,computeStats,computeDashboard,validateImport,I18N,LOCS,CATS,UNITS,getState:()=>state,
+  assistant:{answerQuestion,gazeOffset,aiConfig}};
 </script>
 </body>
 </html>
