@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d2e">
+<title>رادار الثلاجة والمخزن | Fridge &amp; Pantry Radar</title>
+<meta name="description" content="Track fridge, freezer and pantry food, expiry dates and shopping list. Bilingual Arabic/English. By Programmer Mortada.">
+<style>
+:root{--bg:#eef6f1;--card:#ffffff;--ink:#123528;--muted:#5b7267;--line:#d8e8de;--brand:#0e7a55;--brand2:#0b3d2e;--amber:#b45309;--amber-bg:#fef3c7;--red:#b91c1c;--red-bg:#fee2e2;--green-bg:#dcfce7;--radius:18px;--shadow:0 10px 30px rgba(11,61,46,.10)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#dff0e6,var(--bg) 320px);color:var(--ink);line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 14px 48px}
+header{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;padding:18px 4px 10px}
+h1{margin:0;font-size:clamp(26px,5vw,40px);line-height:1.2;color:var(--brand2)}
+.sub{margin:6px 0 0;color:var(--muted);max-width:640px}
+.credit{margin-top:8px;font-weight:700;color:var(--brand)}
+.lang-btn{flex:0 0 auto;border:2px solid var(--brand);background:#fff;color:var(--brand2);border-radius:999px;padding:9px 18px;font-weight:800;cursor:pointer;font-size:15px}
+.lang-btn:hover{background:var(--green-bg)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{color:var(--muted);font-size:13px}
+.stat.warn b{color:var(--amber)}.stat.bad b{color:var(--red)}
+.alert{display:none;border-radius:var(--radius);padding:13px 16px;margin:0 0 14px;font-weight:700}
+.alert.show{display:block}.alert.amber{background:var(--amber-bg);color:#78350f;border:1px solid #fcd34d}
+.alert.red{background:var(--red-bg);color:#7f1d1d;border:1px solid #fca5a5}
+.grid{display:grid;grid-template-columns:380px 1fr;gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:20px;color:var(--brand2)}
+label,.flabel{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fbfefd;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--brand);border-color:var(--brand)}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer;background:var(--brand);color:#fff;width:100%;margin-top:14px}
+.btn:hover{background:var(--brand2)}
+.btn.ghost{background:#fff;color:var(--brand2);border:1.5px solid var(--line)}
+.btn.small{width:auto;margin:0;padding:8px 12px;font-size:13px;border-radius:10px}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid #fecaca}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.chip{border:1.5px solid var(--line);background:#f4faf6;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px;font-weight:700;color:var(--brand2)}
+.chip:hover{border-color:var(--brand);background:var(--green-bg)}
+.hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:12px}
+.controls label{margin-top:0}
+.item{border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;background:#fbfefd}
+.item.expired{border-color:#fca5a5;background:#fff7f7}.item.soon,.item.today{border-color:#fcd34d;background:#fffdf4}
+.item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item h3{margin:0;font-size:18px;word-break:break-word}
+.meta{color:var(--muted);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.badge{flex:0 0 auto;font-size:12px;font-weight:800;border-radius:999px;padding:4px 10px}
+.badge.ok{background:var(--green-bg);color:#166534}.badge.soon,.badge.today{background:var(--amber-bg);color:#92400e}
+.badge.expired{background:var(--red-bg);color:var(--red)}.badge.nodate{background:#e5e7eb;color:#374151}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px;align-items:center}
+.qty{display:inline-flex;align-items:center;gap:6px;font-weight:800}
+.qty button{width:32px;height:32px;border-radius:9px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-size:16px;font-weight:800}
+.qty button:disabled{opacity:.35;cursor:not-allowed}
+.empty{text-align:center;color:var(--muted);padding:34px 12px;border:1.5px dashed var(--line);border-radius:16px}
+.empty b{display:block;color:var(--brand2);font-size:17px;margin-bottom:4px}
+.shop-item{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+.shop-item:last-child{border-bottom:0}
+.shop-item input[type=checkbox]{width:20px;height:20px;flex:0 0 auto}
+.shop-item .name{flex:1;word-break:break-word}
+.shop-item.done .name{text-decoration:line-through;color:var(--muted)}
+.shop-add{display:grid;grid-template-columns:1fr auto;gap:8px}
+.shop-add .btn{width:auto;margin:0}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px}
+.file-label{display:inline-block}
+#toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:0 auto;background:var(--brand2);color:#fff;border-radius:14px;padding:13px 16px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.25);opacity:0;pointer-events:none;transform:translateY(8px);transition:.25s;z-index:50;text-align:center}
+#toast.show{opacity:1;transform:none}
+footer{text-align:center;color:var(--muted);padding:10px;font-size:14px}
+footer b{color:var(--brand2)}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.controls{grid-template-columns:1fr 1fr}}
+@media(max-width:430px){.row{grid-template-columns:1fr 1fr}.controls{grid-template-columns:1fr}.stat b{font-size:22px}header{gap:8px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 data-i18n="title"></h1>
+      <p class="sub" data-i18n="subtitle"></p>
+      <div class="credit" data-i18n="credit"></div>
+    </div>
+    <button class="lang-btn" id="langBtn" type="button"></button>
+  </header>
+
+  <section class="stats" id="statsBar">
+    <div class="stat"><b id="stTotal">0</b><span data-i18n="stTotal"></span></div>
+    <div class="stat warn"><b id="stSoon">0</b><span data-i18n="stSoon"></span></div>
+    <div class="stat bad"><b id="stExpired">0</b><span data-i18n="stExpired"></span></div>
+    <div class="stat"><b id="stRisk">0</b><span data-i18n="stRisk"></span></div>
+  </section>
+  <div class="alert" id="alert" role="alert"></div>
+
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2 id="formTitle"></h2>
+        <div class="flabel" data-i18n="quickAdd"></div>
+        <div class="chips" id="presets"></div>
+        <p class="hint" data-i18n="presetHint"></p>
+        <form id="itemForm" novalidate>
+          <label for="fName" data-i18n="name"></label>
+          <input id="fName" maxlength="80" autocomplete="off">
+          <div class="row">
+            <div><label for="fLoc" data-i18n="location"></label><select id="fLoc"></select></div>
+            <div><label for="fCat" data-i18n="category"></label><select id="fCat"></select></div>
+          </div>
+          <div class="row">
+            <div><label for="fQty" data-i18n="qty"></label><input id="fQty" type="number" min="0.01" step="any" value="1"></div>
+            <div><label for="fUnit" data-i18n="unit"></label><select id="fUnit"></select></div>
+          </div>
+          <div class="row">
+            <div><label for="fExpiry" data-i18n="expiry"></label><input id="fExpiry" type="date"></div>
+            <div><label for="fPrice" data-i18n="price"></label><input id="fPrice" type="number" min="0" step="any" placeholder="0"></div>
+          </div>
+          <label for="fNote" data-i18n="note"></label>
+          <input id="fNote" maxlength="120" autocomplete="off">
+          <button class="btn" id="saveBtn" type="submit"></button>
+          <button class="btn ghost" id="cancelEdit" type="button" style="display:none"></button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="shopping"></h2>
+        <label for="shopInput" data-i18n="shopLabel"></label>
+        <div class="shop-add">
+          <input id="shopInput" maxlength="80" autocomplete="off">
+          <button class="btn" id="shopAdd" type="button"></button>
+        </div>
+        <div id="shopList" style="margin-top:8px"></div>
+        <div class="toolbar" style="margin-top:12px">
+          <button class="btn small ghost" id="shopCopy" type="button"></button>
+          <button class="btn small ghost" id="shopClear" type="button"></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 data-i18n="dataTitle"></h2>
+        <p class="hint" id="historyLine" style="margin-top:0"></p>
+        <div class="toolbar">
+          <button class="btn small ghost" id="exportJson" type="button"></button>
+          <button class="btn small ghost" id="exportCsv" type="button"></button>
+          <button class="btn small ghost" id="importBtn" type="button"></button>
+          <input id="importFile" type="file" accept="application/json,.json" hidden>
+          <button class="btn small ghost" id="notifyBtn" type="button"></button>
+        </div>
+        <p class="hint" data-i18n="dataHint"></p>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 data-i18n="inventory"></h2>
+      <div class="controls">
+        <div><label for="search" data-i18n="search"></label><input id="search" autocomplete="off"></div>
+        <div><label for="filterLoc" data-i18n="location"></label><select id="filterLoc"></select></div>
+        <div><label for="filterStatus" data-i18n="status"></label><select id="filterStatus"></select></div>
+        <div><label for="sortBy" data-i18n="sort"></label><select id="sortBy"></select></div>
+      </div>
+      <div id="list"></div>
+    </section>
+  </div>
+
+  <footer><b data-i18n="credit"></b><br><span data-i18n="footerNote"></span></footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const I18N = {
+ar:{dir:"rtl",langBtn:"English",title:"🥬 رادار الثلاجة والمخزن",subtitle:"تتبّع أكل الثلاجة والمجمّدة والمخزن، واعرف شنو ينتهي قريباً قبل ما يخرب — وقائمة تسوّق حتى ما تشتري شي عندك منه.",credit:"المبرمج مرتضى · Programmer Mortada",
+statsLabel:"إحصائيات المخزون",shopLabel:"صنف للتسوّق",stTotal:"صنف مخزّن",stSoon:"ينتهي خلال 3 أيام",stExpired:"منتهي الصلاحية",stRisk:"قيمة بخطر (تنتهي قريباً/منتهية)",
+alertExpired:n=>`⚠️ عندك ${n} صنف منتهي الصلاحية — راجعه وارمِ التالف منه.`,alertSoon:n=>`⏰ ${n} صنف ينتهي خلال 3 أيام — استخدمه أولاً.`,
+addTitle:"إضافة صنف",editTitle:"تعديل صنف",quickAdd:"إضافة سريعة (تعبّي النموذج)",presetHint:"المدد تقريبية لمنتج غير مفتوح — عدّل تاريخ الانتهاء حسب الملصق على المنتج نفسه.",
+name:"اسم الصنف *",location:"المكان",category:"التصنيف",qty:"الكمية",unit:"الوحدة",expiry:"تاريخ الانتهاء (اختياري)",price:"السعر الكلي (اختياري)",note:"ملاحظة (اختياري)",
+save:"إضافة إلى المخزون",saveEdit:"حفظ التعديل",cancel:"إلغاء التعديل",
+shopping:"🛒 قائمة التسوّق",shopPh:"شنو تحتاج تشتري؟",shopAddBtn:"أضف",shopEmpty:"القائمة فارغة. أضف صنفاً من فوق، أو من زر «للتسوّق» بجانب أي صنف مخزّن.",
+copyList:"نسخ القائمة",clearDone:"مسح المُنجز",copied:"تم نسخ قائمة التسوّق ✅",copyFail:"تعذّر النسخ التلقائي — حدّد النص وانسخه يدوياً.",
+dataTitle:"بياناتك وسجلّك",exportJson:"تصدير JSON",exportCsv:"تصدير CSV",importJson:"استيراد JSON",notify:"تنبيهات المتصفح",
+dataHint:"كل بياناتك محفوظة على جهازك فقط (localStorage) — لا حساب ولا خادم. التنبيه يظهر عند فتح التطبيق إذا سمحت به؛ هذا التطبيق لا يرسل تنبيهات وهو مغلق.",
+inventory:"📦 المخزون — الأقرب انتهاءً أولاً",search:"بحث بالاسم",status:"الحالة",sort:"الترتيب",
+all:"الكل",loc_fridge:"🧊 الثلاجة",loc_freezer:"❄️ المجمّدة",loc_pantry:"🗄️ المخزن",
+cat_dairy:"ألبان وأجبان",cat_meat:"لحوم ودواجن",cat_veg:"خضار",cat_fruit:"فواكه",cat_bakery:"مخبوزات",cat_drinks:"مشروبات",cat_frozen:"مجمّدات",cat_dry:"مواد جافة",cat_other:"أخرى",
+unit_pcs:"قطعة",unit_pack:"علبة/كيس",unit_kg:"كغم",unit_g:"غرام",unit_l:"لتر",unit_ml:"مل",
+st_expired:"منتهي",st_today:"ينتهي اليوم",st_soon:"ينتهي قريباً",st_ok:"سليم",st_nodate:"بدون تاريخ",
+sort_expiry:"الأقرب انتهاءً",sort_name:"الاسم",sort_newest:"الأحدث إضافة",sort_price:"الأعلى سعراً",
+emptyTitle:"المخزون فارغ بعد",emptyBody:"أضف أول صنف من النموذج، أو اضغط إضافة سريعة. ما كو بيانات وهمية — يبدأ فارغاً ويعتمد على إدخالك.",
+noMatchTitle:"لا نتائج مطابقة",noMatchBody:"جرّب تغيير البحث أو الفلاتر.",
+daysLeft:n=>n===0?"ينتهي اليوم":n===1?"باقي يوم واحد":n<0?`انتهى قبل ${Math.abs(n)} يوم`:`باقي ${n} يوم`,
+noDate:"بدون تاريخ انتهاء",expiresOn:"ينتهي",priceLbl:"السعر",
+consumed:"✅ استُهلك",wasted:"🗑️ تلف/رُمي",edit:"✏️ تعديل",del:"حذف",toShop:"🛒 للتسوّق",
+added:"تمت الإضافة ✅",updated:"تم حفظ التعديل ✅",deleted:"تم الحذف",markedConsumed:"أحسنت — سُجّل كمستهلك ✅",markedWasted:"سُجّل كتالف — انتبه للمرة الجاية",inShop:"أُضيف إلى قائمة التسوّق 🛒",
+errName:"اكتب اسم الصنف أولاً.",errQty:"الكمية لازم تكون أكبر من صفر.",errPrice:"السعر ما يصير سالباً.",errImport:"الملف غير صالح — لازم يكون JSON مُصدَّراً من هذا التطبيق.",imported:"تم الاستيراد ✅",
+confirmDelete:n=>`تحذف «${n}» نهائياً؟`,confirmClear:"تمسح الأصناف المُنجزة من قائمة التسوّق؟",
+history:(c,w,r)=>`السجل: استهلكت ${c} صنفاً، تلف ${w} — نسبة الهدر ${r}%.`,
+notifyOn:"التنبيهات مفعّلة — ستظهر عند فتح التطبيق.",notifyOff:"التنبيهات غير مفعّلة أو مرفوضة من المتصفح.",notifyTitle:"رادار الثلاجة والمخزن",
+footerNote:"بياناتك تبقى على جهازك. راجع ملصق المنتج دائماً — التاريخ هنا هو ما أدخلته أنت.",
+presets:[["حليب","fridge","dairy",7],["بيض","fridge","dairy",21],["دجاج نيّ","fridge","meat",2],["خبز","pantry","bakery",4],["لبن/زبادي","fridge","dairy",10],["جبن","fridge","dairy",21],["خضار ورقية","fridge","veg",5],["بازلاء مجمّدة","freezer","frozen",180],["أرز","pantry","dry",365],["معلبات","pantry","dry",540]]},
+en:{dir:"ltr",langBtn:"العربية",title:"🥬 Fridge & Pantry Radar",subtitle:"Track your fridge, freezer and pantry, see what expires soon before it spoils — plus a shopping list so you never buy what you already own.",credit:"Programmer Mortada · المبرمج مرتضى",
+statsLabel:"Inventory statistics",shopLabel:"Shopping item",stTotal:"items stored",stSoon:"expire within 3 days",stExpired:"already expired",stRisk:"value at risk (soon/expired)",
+alertExpired:n=>`⚠️ ${n} item(s) have expired — check them and throw away anything spoiled.`,alertSoon:n=>`⏰ ${n} item(s) expire within 3 days — use them first.`,
+addTitle:"Add an item",editTitle:"Edit item",quickAdd:"Quick add (fills the form)",presetHint:"Durations are typical for an unopened product — always adjust the expiry date to the label on your product.",
+name:"Item name *",location:"Location",category:"Category",qty:"Quantity",unit:"Unit",expiry:"Expiry date (optional)",price:"Total price (optional)",note:"Note (optional)",
+save:"Add to inventory",saveEdit:"Save changes",cancel:"Cancel edit",
+shopping:"🛒 Shopping list",shopPh:"What do you need to buy?",shopAddBtn:"Add",shopEmpty:"The list is empty. Add above, or use the “To shop” button on any stored item.",
+copyList:"Copy list",clearDone:"Clear done",copied:"Shopping list copied ✅",copyFail:"Automatic copy failed — select and copy manually.",
+dataTitle:"Your data & history",exportJson:"Export JSON",exportCsv:"Export CSV",importJson:"Import JSON",notify:"Browser alerts",
+dataHint:"All your data stays on this device only (localStorage) — no account, no server. Alerts appear when you open the app if you allow them; this app cannot notify you while closed.",
+inventory:"📦 Inventory — soonest expiry first",search:"Search by name",status:"Status",sort:"Sort",
+all:"All",loc_fridge:"🧊 Fridge",loc_freezer:"❄️ Freezer",loc_pantry:"🗄️ Pantry",
+cat_dairy:"Dairy & cheese",cat_meat:"Meat & poultry",cat_veg:"Vegetables",cat_fruit:"Fruit",cat_bakery:"Bakery",cat_drinks:"Drinks",cat_frozen:"Frozen food",cat_dry:"Dry goods",cat_other:"Other",
+unit_pcs:"pcs",unit_pack:"pack",unit_kg:"kg",unit_g:"g",unit_l:"L",unit_ml:"ml",
+st_expired:"Expired",st_today:"Expires today",st_soon:"Expiring soon",st_ok:"OK",st_nodate:"No date",
+sort_expiry:"Soonest expiry",sort_name:"Name",sort_newest:"Newest first",sort_price:"Highest price",
+emptyTitle:"Inventory is empty",emptyBody:"Add your first item with the form, or tap a quick-add chip. No fake data — it starts empty and uses only what you enter.",
+noMatchTitle:"No matching items",noMatchBody:"Try changing the search or filters.",
+daysLeft:n=>n===0?"Expires today":n===1?"1 day left":n<0?`Expired ${Math.abs(n)} day(s) ago`:`${n} days left`,
+noDate:"No expiry date",expiresOn:"Expires",priceLbl:"Price",
+consumed:"✅ Consumed",wasted:"🗑️ Spoiled/thrown",edit:"✏️ Edit",del:"Delete",toShop:"🛒 To shop",
+added:"Added ✅",updated:"Changes saved ✅",deleted:"Deleted",markedConsumed:"Nice — logged as consumed ✅",markedWasted:"Logged as wasted — watch it next time",inShop:"Added to shopping list 🛒",
+errName:"Enter the item name first.",errQty:"Quantity must be greater than zero.",errPrice:"Price cannot be negative.",errImport:"Invalid file — it must be JSON exported from this app.",imported:"Imported ✅",
+confirmDelete:n=>`Delete “${n}” permanently?`,confirmClear:"Clear completed shopping items?",
+history:(c,w,r)=>`History: ${c} consumed, ${w} wasted — waste rate ${r}%.`,
+notifyOn:"Alerts enabled — they appear when you open the app.",notifyOff:"Alerts are off or were blocked by the browser.",notifyTitle:"Fridge & Pantry Radar",
+footerNote:"Your data stays on your device. Always check the product label — dates here are the ones you entered.",
+presets:[["Milk","fridge","dairy",7],["Eggs","fridge","dairy",21],["Raw chicken","fridge","meat",2],["Bread","pantry","bakery",4],["Yogurt","fridge","dairy",10],["Cheese","fridge","dairy",21],["Leafy greens","fridge","veg",5],["Frozen peas","freezer","frozen",180],["Rice","pantry","dry",365],["Canned food","pantry","dry",540]]}
+};
+const LOCS=["fridge","freezer","pantry"],CATS=["dairy","meat","veg","fruit","bakery","drinks","frozen","dry","other"],UNITS=["pcs","pack","kg","g","l","ml"],STATUSES=["expired","today","soon","ok","nodate"];
+const KEY="fridge-pantry-radar-v1";
+let lang=localStorage.getItem(KEY+"-lang")||"ar";
+let state=load(); let editingId=null;
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&Array.isArray(s.history)&&Array.isArray(s.shopping))return s;}catch(e){}return{items:[],history:[],shopping:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+const $=id=>document.getElementById(id);
+const t=()=>I18N[lang];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+function parseDate(v){if(!v)return null;const p=v.split("-").map(Number);if(p.length!==3||p.some(isNaN))return null;return new Date(p[0],p[1]-1,p[2]);}
+function todayStart(){const d=new Date();d.setHours(0,0,0,0);return d;}
+function daysLeft(item,now){const d=parseDate(item.expiry);if(!d)return null;const base=now?new Date(now):todayStart();base.setHours(0,0,0,0);return Math.round((d-base)/86400000);}
+function statusOf(item,now){const n=daysLeft(item,now);if(n===null)return"nodate";if(n<0)return"expired";if(n===0)return"today";if(n<=3)return"soon";return"ok";}
+function computeStats(items,history,now){
+  let soon=0,expired=0,risk=0;
+  for(const it of items){const s=statusOf(it,now);if(s==="soon"||s==="today")soon++;if(s==="expired")expired++;if(s==="soon"||s==="today"||s==="expired")risk+=Number(it.price)||0;}
+  const c=history.filter(h=>h.action==="consumed").length,w=history.filter(h=>h.action==="wasted").length;
+  return{total:items.length,soon,expired,risk:Math.round(risk*100)/100,consumed:c,wasted:w,wasteRate:(c+w)?Math.round(w/(c+w)*100):0};
+}
+function fmtNum(n){return Number(n).toLocaleString(lang==="ar"?"ar-IQ":"en-US",{maximumFractionDigits:2});}
+let toastTimer=null;
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600);}
+function fillSelect(el,values,labelFn,keepAll){
+  const prev=el.value;el.innerHTML="";
+  if(keepAll){const o=document.createElement("option");o.value="all";o.textContent=t().all;el.appendChild(o);}
+  for(const v of values){const o=document.createElement("option");o.value=v;o.textContent=labelFn(v);el.appendChild(o);}
+  if([...el.options].some(o=>o.value===prev))el.value=prev;
+}
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=t().dir;document.title=t().title.replace(/^\S+\s/,"");
+  document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t()[el.dataset.i18n]||"";});
+  $("langBtn").textContent=t().langBtn;$("statsBar").setAttribute("aria-label",t().statsLabel);
+  $("fName").placeholder=lang==="ar"?"مثال: حليب":"e.g. Milk";
+  $("search").placeholder=t().search;$("shopInput").placeholder=t().shopPh;
+  $("shopAdd").textContent=t().shopAddBtn;$("shopCopy").textContent=t().copyList;$("shopClear").textContent=t().clearDone;
+  $("exportJson").textContent=t().exportJson;$("exportCsv").textContent=t().exportCsv;$("importBtn").textContent=t().importJson;$("notifyBtn").textContent=t().notify;
+  $("cancelEdit").textContent=t().cancel;
+  fillSelect($("fLoc"),LOCS,v=>t()["loc_"+v]);fillSelect($("fCat"),CATS,v=>t()["cat_"+v]);fillSelect($("fUnit"),UNITS,v=>t()["unit_"+v]);
+  fillSelect($("filterLoc"),LOCS,v=>t()["loc_"+v],true);fillSelect($("filterStatus"),STATUSES,v=>t()["st_"+v],true);
+  fillSelect($("sortBy"),["expiry","name","newest","price"],v=>t()["sort_"+v]);
+  renderPresets();render();
+}
+function renderPresets(){
+  $("presets").innerHTML=t().presets.map((p,i)=>`<button type="button" class="chip" data-preset="${i}">${esc(p[0])}</button>`).join("");
+  $("presets").querySelectorAll("[data-preset]").forEach(b=>b.onclick=()=>{
+    const p=t().presets[Number(b.dataset.preset)];
+    $("fName").value=p[0];$("fLoc").value=p[1];$("fCat").value=p[2];
+    const d=todayStart();d.setDate(d.getDate()+p[3]);
+    $("fExpiry").value=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    $("fName").focus();
+  });
+}
+function visibleItems(){
+  const q=$("search").value.trim().toLowerCase(),fl=$("filterLoc").value,fs=$("filterStatus").value,sort=$("sortBy").value;
+  let arr=state.items.filter(it=>(!q||it.name.toLowerCase().includes(q))&&(fl==="all"||it.loc===fl)&&(fs==="all"||statusOf(it)===fs));
+  const byExpiry=(a,b)=>{const da=daysLeft(a),db=daysLeft(b);if(da===null&&db===null)return 0;if(da===null)return 1;if(db===null)return -1;return da-db;};
+  if(sort==="expiry")arr.sort(byExpiry);
+  else if(sort==="name")arr.sort((a,b)=>a.name.localeCompare(b.name,lang));
+  else if(sort==="newest")arr.sort((a,b)=>(b.created||0)-(a.created||0));
+  else if(sort==="price")arr.sort((a,b)=>(Number(b.price)||0)-(Number(a.price)||0));
+  return arr;
+}
+function render(){
+  const s=computeStats(state.items,state.history);
+  $("stTotal").textContent=fmtNum(s.total);$("stSoon").textContent=fmtNum(s.soon);$("stExpired").textContent=fmtNum(s.expired);$("stRisk").textContent=fmtNum(s.risk);
+  const alert=$("alert");
+  if(s.expired>0){alert.className="alert show red";alert.textContent=t().alertExpired(s.expired);}
+  else if(s.soon>0){alert.className="alert show amber";alert.textContent=t().alertSoon(s.soon);}
+  else{alert.className="alert";alert.textContent="";}
+  $("historyLine").textContent=t().history(s.consumed,s.wasted,s.wasteRate);
+  $("formTitle").textContent=editingId?t().editTitle:t().addTitle;
+  $("saveBtn").textContent=editingId?t().saveEdit:t().save;
+  $("cancelEdit").style.display=editingId?"block":"none";
+  const items=visibleItems(),list=$("list");
+  if(state.items.length===0)list.innerHTML=`<div class="empty"><b>${esc(t().emptyTitle)}</b>${esc(t().emptyBody)}</div>`;
+  else if(items.length===0)list.innerHTML=`<div class="empty"><b>${esc(t().noMatchTitle)}</b>${esc(t().noMatchBody)}</div>`;
+  else list.innerHTML=items.map(it=>{
+    const st=statusOf(it),n=daysLeft(it);
+    const dateLine=it.expiry?`${esc(t().expiresOn)} ${esc(it.expiry)} · ${esc(t().daysLeft(n))}`:esc(t().noDate);
+    return `<article class="item ${st}">
+      <div class="item-top"><div><h3>${esc(it.name)}</h3>
+      <div class="meta">${esc(t()["loc_"+it.loc]||it.loc)} · ${esc(t()["cat_"+it.cat]||it.cat)} · ${dateLine}${it.price?` · ${esc(t().priceLbl)} ${fmtNum(it.price)}`:""}${it.note?`<br>${esc(it.note)}`:""}</div></div>
+      <span class="badge ${st}">${esc(t()["st_"+st])}</span></div>
+      <div class="actions">
+        <span class="qty"><button type="button" data-act="dec" data-id="${it.id}" ${Number(it.qty)<=1?"disabled":""} aria-label="-">−</button>${fmtNum(it.qty)} ${esc(t()["unit_"+it.unit]||it.unit)}<button type="button" data-act="inc" data-id="${it.id}" aria-label="+">+</button></span>
+        <button type="button" class="btn small" data-act="consumed" data-id="${it.id}">${esc(t().consumed)}</button>
+        <button type="button" class="btn small ghost" data-act="wasted" data-id="${it.id}">${esc(t().wasted)}</button>
+        <button type="button" class="btn small ghost" data-act="shop" data-id="${it.id}">${esc(t().toShop)}</button>
+        <button type="button" class="btn small ghost" data-act="edit" data-id="${it.id}">${esc(t().edit)}</button>
+        <button type="button" class="btn small danger" data-act="del" data-id="${it.id}">${esc(t().del)}</button>
+      </div></article>`;
+  }).join("");
+  list.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>itemAction(b.dataset.act,b.dataset.id));
+  const shop=$("shopList");
+  if(state.shopping.length===0)shop.innerHTML=`<p class="hint">${esc(t().shopEmpty)}</p>`;
+  else shop.innerHTML=state.shopping.map(si=>`<div class="shop-item ${si.done?"done":""}">
+    <input type="checkbox" data-shop="${si.id}" ${si.done?"checked":""} aria-label="${esc(si.name)}">
+    <span class="name">${esc(si.name)}</span>
+    <button type="button" class="btn small danger" data-shopdel="${si.id}" aria-label="${esc(t().del)}: ${esc(si.name)}">✕</button></div>`).join("");
+  shop.querySelectorAll("[data-shop]").forEach(c=>c.onchange=()=>{const si=state.shopping.find(x=>x.id===c.dataset.shop);if(si){si.done=c.checked;save();render();}});
+  shop.querySelectorAll("[data-shopdel]").forEach(b=>b.onclick=()=>{state.shopping=state.shopping.filter(x=>x.id!==b.dataset.shopdel);save();render();});
+}
+function resetForm(){editingId=null;$("itemForm").reset();$("fQty").value=1;render();}
+function itemAction(act,id){
+  const it=state.items.find(x=>x.id===id);if(!it)return;
+  if(act==="inc"){it.qty=Math.round((Number(it.qty)+1)*100)/100;save();render();}
+  else if(act==="dec"){if(Number(it.qty)>1){it.qty=Math.round((Number(it.qty)-1)*100)/100;save();render();}}
+  else if(act==="consumed"||act==="wasted"){
+    state.items=state.items.filter(x=>x.id!==id);
+    state.history.push({id:uid(),name:it.name,action:act,date:new Date().toISOString(),qty:it.qty,price:it.price||0});
+    if(editingId===id)editingId=null;
+    save();render();toast(act==="consumed"?t().markedConsumed:t().markedWasted);
+  }
+  else if(act==="shop"){addShopping(it.name);toast(t().inShop);}
+  else if(act==="edit"){
+    editingId=id;$("fName").value=it.name;$("fLoc").value=it.loc;$("fCat").value=it.cat;$("fQty").value=it.qty;$("fUnit").value=it.unit;$("fExpiry").value=it.expiry||"";$("fPrice").value=it.price||"";$("fNote").value=it.note||"";
+    render();window.scrollTo({top:0,behavior:"smooth"});$("fName").focus();
+  }
+  else if(act==="del"){if(confirm(t().confirmDelete(it.name))){state.items=state.items.filter(x=>x.id!==id);if(editingId===id)editingId=null;save();render();toast(t().deleted);}}
+}
+function addShopping(name){
+  name=String(name||"").trim();if(!name)return false;
+  if(!state.shopping.some(s=>!s.done&&s.name.toLowerCase()===name.toLowerCase()))state.shopping.push({id:uid(),name,done:false});
+  save();render();return true;
+}
+$("itemForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("fName").value.trim(),qty=Number($("fQty").value),price=$("fPrice").value===""?0:Number($("fPrice").value);
+  if(!name){toast(t().errName);$("fName").focus();return;}
+  if(!(qty>0)){toast(t().errQty);$("fQty").focus();return;}
+  if(!(price>=0)){toast(t().errPrice);$("fPrice").focus();return;}
+  const data={name,loc:$("fLoc").value,cat:$("fCat").value,qty,unit:$("fUnit").value,expiry:$("fExpiry").value||"",price,note:$("fNote").value.trim()};
+  if(editingId){const it=state.items.find(x=>x.id===editingId);if(it)Object.assign(it,data);toast(t().updated);}
+  else{state.items.push({id:uid(),created:Date.now(),...data});toast(t().added);}
+  save();resetForm();
+});
+$("cancelEdit").onclick=resetForm;
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";localStorage.setItem(KEY+"-lang",lang);applyLang();};
+["search","filterLoc","filterStatus","sortBy"].forEach(id=>$(id).addEventListener("input",render));
+$("shopAdd").onclick=()=>{if(addShopping($("shopInput").value))$("shopInput").value="";};
+$("shopInput").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("shopAdd").click();}});
+$("shopClear").onclick=()=>{if(state.shopping.some(s=>s.done)&&confirm(t().confirmClear)){state.shopping=state.shopping.filter(s=>!s.done);save();render();}};
+$("shopCopy").onclick=async()=>{
+  const text=state.shopping.filter(s=>!s.done).map(s=>"• "+s.name).join("\n");
+  if(!text){toast(t().shopEmpty);return;}
+  try{await navigator.clipboard.writeText(text);toast(t().copied);}
+  catch(e){const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy");}catch(_){}ta.remove();toast(ok?t().copied:t().copyFail);}
+};
+function download(name,content,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$("exportJson").onclick=()=>download("fridge-pantry-radar.json",JSON.stringify(state,null,2),"application/json");
+$("exportCsv").onclick=()=>{
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["name","location","category","quantity","unit","expiry","price","note"].join(","),
+    ...state.items.map(it=>[it.name,it.loc,it.cat,it.qty,it.unit,it.expiry,it.price,it.note].map(q).join(","))];
+  download("fridge-pantry-radar.csv","\ufeff"+rows.join("\n"),"text/csv;charset=utf-8");
+};
+function validateImport(s){
+  if(!s||!Array.isArray(s.items)||!Array.isArray(s.history)||!Array.isArray(s.shopping))return null;
+  const items=[];
+  for(const it of s.items){
+    if(!it||typeof it.name!=="string"||!it.name.trim())return null;
+    items.push({id:String(it.id||uid()),created:Number(it.created)||Date.now(),name:it.name.slice(0,80),
+      loc:LOCS.includes(it.loc)?it.loc:"pantry",cat:CATS.includes(it.cat)?it.cat:"other",
+      qty:Number(it.qty)>0?Number(it.qty):1,unit:UNITS.includes(it.unit)?it.unit:"pcs",
+      expiry:parseDate(it.expiry)?it.expiry:"",price:Number(it.price)>=0?Number(it.price):0,note:String(it.note||"").slice(0,120)});
+  }
+  return{items,
+    history:s.history.filter(h=>h&&(h.action==="consumed"||h.action==="wasted")).map(h=>({id:String(h.id||uid()),name:String(h.name||""),action:h.action,date:String(h.date||""),qty:Math.max(0,Number(h.qty)||0),price:Math.max(0,Number(h.price)||0)})),
+    shopping:s.shopping.filter(si=>si&&typeof si.name==="string"&&si.name.trim()).map(si=>({id:String(si.id||uid()),name:si.name.slice(0,80),done:!!si.done}))};
+}
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const parsed=validateImport(JSON.parse(await f.text()));if(!parsed)throw new Error("bad");state=parsed;editingId=null;save();render();toast(t().imported);}
+  catch(err){toast(t().errImport);}
+});
+function maybeNotify(){
+  if(!("Notification" in window)||Notification.permission!=="granted")return;
+  const s=computeStats(state.items,state.history);
+  if(s.expired>0)new Notification(t().notifyTitle,{body:t().alertExpired(s.expired)});
+  else if(s.soon>0)new Notification(t().notifyTitle,{body:t().alertSoon(s.soon)});
+}
+$("notifyBtn").onclick=async()=>{
+  if(!("Notification" in window)){toast(t().notifyOff);return;}
+  const p=await Notification.requestPermission();
+  toast(p==="granted"?t().notifyOn:t().notifyOff);
+  if(p==="granted")maybeNotify();
+};
+applyLang();maybeNotify();
+window.__APP__={daysLeft,statusOf,computeStats,validateImport,I18N,LOCS,CATS,UNITS,getState:()=>state};
+</script>
+</body>
+</html>
