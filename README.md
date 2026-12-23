@@ -14,7 +14,7 @@
 
 # 🥬 رادار الثلاجة والمخزن | Fridge & Pantry Radar
 
-**المبرمج مرتضى · Programmer Mortada**
+**المطور مرتضى · Developer Mortada**
 
 > رابط المعاينة / Preview link: `https://murtaza-omr.github.io/fridge-pantry-radar/`
 > محلياً / Locally: افتح `index.html` في أي متصفح — Open `index.html` in any browser.
@@ -70,15 +70,15 @@ Honest note: the app cannot notify you while closed, and quick-add durations are
 ---
 
 تحديث: أُضيفت لوحة متابعة بارزة بمؤشرات ورسوم حقيقية وسجل نشاطات، مع تصميم حديث وحركات متحركة — Update: added a prominent dashboard with real indicators, charts and an activity log, plus a modern animated design.
-**الاعتماد / Credit: المبرمج مرتضى · Programmer Mortada**
+**الاعتماد / Credit: المطور مرتضى · Developer Mortada**
 
 ---
 
 ## 🔎 كلمات بحث | Keywords
 
-**English:** food expiry tracker, fridge inventory, pantry management, food waste reduction, shopping list, expiration date alerts, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Programmer Mortada.
+**English:** food expiry tracker, fridge inventory, pantry management, food waste reduction, shopping list, expiration date alerts, Arabic RTL, bilingual web app, real dashboard, Sabouna AI assistant, Developer Mortada.
 
-**بالعربي:** تتبع صلاحية الطعام، جرد الثلاجة، إدارة المخزن، تقليل هدر الطعام، قائمة تسوق، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المبرمج مرتضى.
+**بالعربي:** تتبع صلاحية الطعام، جرد الثلاجة، إدارة المخزن، تقليل هدر الطعام، قائمة تسوق، تطبيق ويب عربي إنجليزي، لوحة تحكم حقيقية، مساعد صابونة AI، المطور مرتضى.
 
 **Topics:** `food-expiry-tracker · fridge-inventory · pantry · food-waste · shopping-list · arabic · rtl · pwa · vanilla-javascript`
 

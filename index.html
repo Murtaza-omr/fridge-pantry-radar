@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#07332a">
 <title>رادار الثلاجة والمخزن | Fridge &amp; Pantry Radar</title>
-<meta name="description" content="Track fridge, freezer and pantry food, expiry dates and shopping list. Bilingual Arabic/English. By Programmer Mortada.">
+<meta name="description" content="Track fridge, freezer and pantry food, expiry dates and shopping list. Bilingual Arabic/English. By Developer Mortada.">
 <style>
 :root{
   --ink:#0c2b23;--muted:#557065;--line:rgba(10,90,66,.14);
@@ -279,14 +279,6 @@ footer b{color:var(--brand2)}
 .sab-send{flex:0 0 auto;border:0;border-radius:999px;padding:0 18px;font:inherit;font-weight:800;color:#fff;background:linear-gradient(135deg,#e62117,#b30d08);cursor:pointer;transition:transform .18s var(--ease)}
 .sab-send:hover{transform:translateY(-1px)}.sab-send:active{transform:scale(.95)}
 .sab-foot{padding:0 14px 12px;font-size:11.5px;color:var(--muted)}
-.sab-connect{border:0;background:none;color:#b30d08;font:inherit;font-weight:800;cursor:pointer;padding:4px 0;font-size:12.5px}
-.sab-settings{display:none;border-top:1px dashed var(--line);margin-top:6px;padding-top:4px}
-.sab-settings.open{display:block;animation:rise .4s var(--ease) both}
-.sab-settings label{margin:8px 0 3px;font-size:12px}
-.sab-settings input{padding:9px 11px;font-size:13.5px}
-.sab-settings .row2{display:flex;gap:8px;margin-top:10px}
-.sab-settings .row2 button{flex:1;border-radius:11px;padding:9px;font:inherit;font-weight:800;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--brand2)}
-.sab-settings .row2 button:first-child{background:linear-gradient(135deg,var(--brand),var(--teal));color:#fff;border:0}
 @media(max-width:430px){.sab-ball{width:58px;height:58px;bottom:14px;inset-inline-end:14px}.sab-panel{bottom:84px}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
@@ -468,20 +460,6 @@ footer b{color:var(--brand2)}
   </form>
   <div class="sab-foot">
     <div id="sabLimits"></div>
-    <button class="sab-connect" id="sabConnectBtn" type="button"></button>
-    <div class="sab-settings" id="sabSettings">
-      <label for="aiBase" data-i18n="asstBaseUrl"></label>
-      <input id="aiBase" autocomplete="off" spellcheck="false" placeholder="https://api.openai.com/v1">
-      <label for="aiModel" data-i18n="asstModel"></label>
-      <input id="aiModel" autocomplete="off" spellcheck="false" placeholder="gpt-4o-mini">
-      <label for="aiKey" data-i18n="asstKey"></label>
-      <input id="aiKey" type="password" autocomplete="off" spellcheck="false">
-      <p class="hint" data-i18n="asstKeyNote"></p>
-      <div class="row2">
-        <button id="aiSave" type="button"></button>
-        <button id="aiClear" type="button"></button>
-      </div>
-    </div>
   </div>
 </section>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -489,7 +467,7 @@ footer b{color:var(--brand2)}
 <script>
 "use strict";
 const I18N = {
-ar:{dir:"rtl",langBtn:"English",title:"رادار الثلاجة والمخزن",subtitle:"تتبّع أكل الثلاجة والمجمّدة والمخزن، واعرف شنو ينتهي قريباً قبل ما يخرب — وقائمة تسوّق حتى ما تشتري شي عندك منه.",credit:"المبرمج مرتضى · Programmer Mortada",
+ar:{dir:"rtl",langBtn:"English",title:"رادار الثلاجة والمخزن",subtitle:"تتبّع أكل الثلاجة والمجمّدة والمخزن، واعرف شنو ينتهي قريباً قبل ما يخرب — وقائمة تسوّق حتى ما تشتري شي عندك منه.",credit:"المطور مرتضى · Developer Mortada",
 statsLabel:"إحصائيات المخزون",shopLabel:"صنف للتسوّق",stTotal:"صنف مخزّن",stSoon:"ينتهي خلال 3 أيام",stExpired:"منتهي الصلاحية",stRisk:"قيمة بخطر (تنتهي قريباً/منتهية)",
 dashTitle:"لوحة المتابعة",dashSub:"مؤشرات حقيقية محسوبة من مخزونك وسجلّك — تتحدث فوراً مع كل إضافة أو استهلاك.",
 stWaste:"نسبة الهدر",stShop:"بانتظار الشراء",chartLoc:"التوزيع حسب المكان",chartStatus:"التوزيع حسب الحالة",chartWaste:"الهدر مقابل الاستهلاك",wasteLbl:"هدر",
@@ -508,7 +486,7 @@ save:"إضافة إلى المخزون",saveEdit:"حفظ التعديل",cancel:
 shopping:"قائمة التسوّق",shopPh:"شنو تحتاج تشتري؟",shopAddBtn:"أضف",shopEmpty:"القائمة فارغة. أضف صنفاً من فوق، أو من زر «للتسوّق» بجانب أي صنف مخزّن.",
 copyList:"نسخ القائمة",clearDone:"مسح المُنجز",copied:"تم نسخ قائمة التسوّق ✅",copyFail:"تعذّر النسخ التلقائي — حدّد النص وانسخه يدوياً.",
 dataTitle:"بياناتك وسجلّك",exportJson:"تصدير JSON",exportCsv:"تصدير CSV",importJson:"استيراد JSON",notify:"تنبيهات المتصفح",
-dataHint:"كل بياناتك محفوظة على جهازك فقط (localStorage) — لا حساب ولا خادم. التنبيه يظهر عند فتح التطبيق إذا سمحت به؛ هذا التطبيق لا يرسل تنبيهات وهو مغلق.",
+dataHint:"كل بياناتك محفوظة على جهازك فقط (localStorage) — لا حساب، وبيانات المشروع لا تُرسل لأي خادم. التنبيه يظهر عند فتح التطبيق إذا سمحت به؛ هذا التطبيق لا يرسل تنبيهات وهو مغلق.",
 inventory:"المخزون — الأقرب انتهاءً أولاً",search:"بحث بالاسم",status:"الحالة",sort:"الترتيب",
 all:"الكل",loc_fridge:"🧊 الثلاجة",loc_freezer:"❄️ المجمّدة",loc_pantry:"🗄️ المخزن",
 locShort_fridge:"الثلاجة",locShort_freezer:"المجمّدة",locShort_pantry:"المخزن",
@@ -527,22 +505,17 @@ confirmDelete:n=>`تحذف «${n}» نهائياً؟`,confirmClear:"تمسح ا�
 history:(c,w,r)=>`السجل: استهلكت ${c} صنفاً، تلف ${w} — نسبة الهدر ${r}%.`,
 notifyOn:"التنبيهات مفعّلة — ستظهر عند فتح التطبيق.",notifyOff:"التنبيهات غير مفعّلة أو مرفوضة من المتصفح.",notifyTitle:"رادار الثلاجة والمخزن",
 footerNote:"بياناتك تبقى على جهازك. راجع ملصق المنتج دائماً — التاريخ هنا هو ما أدخلته أنت.",
-asstTitle:"صابونة AI",asstSub:"مساعد رادار الثلاجة والمخزن · المبرمج مرتضى",asstOpen:"افتح مساعد صابونة AI",asstClose:"إغلاق المساعد",
-asstPh:"اسألني عن المشروع أو مخزونك…",asstSend:"إرسال",
-asstHello:"هلا! أنا صابونة AI 🔴 أعرف كل شي عن هذا المشروع، وأكدر أجاوبك عن مخزونك الحالي الحقيقي — جرّب الأسئلة الجاهزة أو اكتب سؤالك.",
-asstLimitsOff:"بدون مفتاح AI: أجاوب عن هذا المشروع وبياناتك الحالية فقط، ولا أعرف الأسئلة العامة خارج المشروع.",
-asstLimitsOn:m=>`متصل بذكاء اصطناعي حقيقي (النموذج: ${m}) بمفتاحك أنت — الأسئلة خارج المشروع تُرسل له.`,
-asstConnect:"🔌 ربط ذكاء اصطناعي حقيقي بمفتاحك",asstBaseUrl:"رابط الخدمة (OpenAI-compatible)",asstModel:"النموذج",asstKey:"مفتاح API الخاص بك",
-asstKeyPh:"الصق مفتاحك هنا — يبقى على جهازك فقط",
-asstKeyNote:"مفتاحك يُحفظ في متصفحك فقط (localStorage) ويُرسل فقط إلى خدمة الذكاء التي تختارها، مع سؤالك وملخص مخزونك. لا يوجد أي مفتاح جاهز داخل التطبيق.",
-asstSaveKey:"حفظ الربط",asstClearKey:"حذف المفتاح",asstKeySaved:"تم حفظ ربط الذكاء الاصطناعي ✅",asstKeyCleared:"حُذف المفتاح من جهازك",
-asstKeyErr:"أدخل رابط خدمة يبدأ بـ https:// واسم نموذج ومفتاحاً.",asstAiError:"تعذّر الوصول لخدمة الذكاء الاصطناعي — تأكد من الرابط والنموذج والمفتاح واتصالك، وحاول مرة ثانية.",
-asstFallback:"هذا خارج معرفتي بالمشروع وبياناتك، فما أريد أخمّن. اسألني عن ميزات التطبيق أو مخزونك الحالي، أو اربط ذكاءً اصطناعياً حقيقياً بمفتاحك من زر الربط أسفل المحادثة لأجاوب عن الأسئلة العامة.",
+asstTitle:"صابونة AI",asstSub:"مساعد رادار الثلاجة والمخزن · المطور مرتضى",asstOpen:"افتح مساعد صابونة AI",asstClose:"إغلاق المساعد",
+asstPh:"اسألني عن المشروع أو مخزونك أو أي سؤال عام…",asstSend:"إرسال",
+asstHello:"هلا! أنا صابونة AI 🔴 أعرف كل شي عن هذا المشروع وأجاوبك عن مخزونك الحالي الحقيقي هنا، والأسئلة العامة أجاوبها من موقع صابونة AI نفسه — جرّب الأسئلة الجاهزة أو اكتب سؤالك.",
+asstLimits:"أسئلة المشروع ومخزونك أجاوبها هنا مباشرة، والأسئلة العامة تجاوبها صابونة AI من موقع صابونة نفسه — بدون أي مفتاح. بيانات مشروعك تبقى على جهازك.",
+asstThinking:"صابونة تفكّر…",
+asstUnavailable:"صابونة غير متاحة حالياً — جرّب مرة ثانية بعد شوية.",
 asstChips:["شنو هذا المشروع؟","كم صنف عندي؟","شنو ينتهي قريباً؟","شنو المنتهي؟","نسبة الهدر؟","قائمة التسوّق؟","شلون أضيف صنف؟"],
 ans_greet:"هلا بيك! اسألني عن المشروع، أو عن مخزونك الحالي مثل: كم صنف عندي؟ شنو ينتهي قريباً؟",
-ans_identity:"أنا صابونة AI، مساعد رادار الثلاجة والمخزن. أعرف ميزات المشروع وأقرأ بياناتك الحالية الحقيقية لأجاوبك عنها.",
-ans_maker:"صانع هذا المشروع ومطوّره هو المبرمج مرتضى (Programmer Mortada).",
-ans_about:"هذا «رادار الثلاجة والمخزن»: تطبيق يتتبّع أكل الثلاجة والمجمّدة والمخزن وتواريخ انتهائه، ينبّهك قبل ما يخرب الأكل، يحسب نسبة هدرك من سجلّك الحقيقي، وبيه قائمة تسوّق حتى ما تشتري شي عندك منه. بياناتك تبقى على جهازك فقط، وبدون حساب أو خادم.",
+ans_identity:"أنا صابونة AI، مساعد رادار الثلاجة والمخزن. أعرف ميزات المشروع وأقرأ بياناتك الحالية الحقيقية لأجاوبك عنها هنا، والأسئلة العامة أجاوبها من موقع صابونة AI نفسه.",
+ans_maker:"صانع هذا المشروع ومطوّره هو المطور مرتضى (Developer Mortada).",
+ans_about:"هذا «رادار الثلاجة والمخزن»: تطبيق يتتبّع أكل الثلاجة والمجمّدة والمخزن وتواريخ انتهائه، ينبّهك قبل ما يخرب الأكل، يحسب نسبة هدرك من سجلّك الحقيقي، وبيه قائمة تسوّق حتى ما تشتري شي عندك منه. بياناتك تبقى على جهازك فقط، وبدون حساب.",
 ans_add:"لإضافة صنف: اكتب اسمه في نموذج «إضافة صنف»، اختر المكان (ثلاجة/مجمّدة/مخزن) والتصنيف والكمية والوحدة، وحط تاريخ الانتهاء من ملصق المنتج والسعر إن حبيت، ثم اضغط «إضافة إلى المخزون». أو اضغط صنفاً من «إضافة سريعة» ليمتلئ النموذج بمدة تقريبية تعدّلها حسب الملصق.",
 ans_dashboard:"لوحة المتابعة أعلى الصفحة تعرض مؤشرات حقيقية من بياناتك: مجموع الأصناف، ما ينتهي خلال 3 أيام، المنتهي فعلاً، قيمة الأكل بخطر (أسعار الأصناف القريبة/المنتهية)، نسبة الهدر، وبانتظار الشراء. وبيها رسم التوزيع حسب المكان، وتوزيع الحالات، ومقياس الهدر، ورادار ينبض على الأصناف القريبة/المنتهية، وآخر نشاطاتك بوقتها.",
 ans_expiry:"الحالات: «منتهي» مرّ تاريخه، «ينتهي اليوم»، «ينتهي قريباً» خلال 3 أيام، «سليم» باقي أكثر من 3 أيام، و«بدون تاريخ» إذا ما أدخلت تاريخاً. الأقرب انتهاءً يظهر أولاً بالمخزون، والجرس يهتز إذا عندك منتهي.",
@@ -550,11 +523,11 @@ ans_wasteHow:"نسبة الهدر = الأصناف التالفة ÷ (المست
 ans_shoppingHow:"قائمة التسوّق: اكتب الصنف واضغط «أضف»، أو اضغط زر «للتسوّق» بجانب أي صنف مخزّن. علّم المُنجز بمربع الاختيار، وانسخ القائمة بزر «نسخ القائمة» قبل السوق، وامسح المُنجز بزر «مسح المُنجز». الرقم على أيقونة السلة باللوحة هو عدد ما بانتظار الشراء.",
 ans_actions:"بجانب كل صنف: + و− لتعديل الكمية، «استُهلك» إذا أكلته (يُسجَّل بسجلّك)، «تلف/رُمي» إذا خرب (يزيد نسبة الهدر)، «للتسوّق» لإضافته لقائمة التسوّق، «تعديل» لتغيير بياناته، و«حذف» لإزالته نهائياً بعد تأكيد.",
 ans_filter:"فوق المخزون: ابحث بالاسم، وفلتر حسب المكان أو الحالة، ورتّب حسب الأقرب انتهاءً أو الاسم أو الأحدث أو الأعلى سعراً.",
-ans_data:"بياناتك محفوظة على جهازك فقط (localStorage) — لا حساب ولا خادم. من بطاقة «بياناتك وسجلّك» تصدّر JSON للنسخ الاحتياطي أو CSV لجدول بيانات، وتستورد JSON مُصدَّراً من هذا التطبيق (يُتحقق من صحته قبل الاستيراد).",
-ans_notify:"زر «تنبيهات المتصفح» يطلب إذن التنبيه، فتظهر تنبيهات المنتهي/القريب عند فتح التطبيق. بصراحة: التطبيق لا يرسل تنبيهات وهو مغلق لأنه بدون خادم.",
+ans_data:"بياناتك محفوظة على جهازك فقط (localStorage) — لا حساب، وبيانات المشروع لا تُرسل لأي خادم. من بطاقة «بياناتك وسجلّك» تصدّر JSON للنسخ الاحتياطي أو CSV لجدول بيانات، وتستورد JSON مُصدَّراً من هذا التطبيق (يُتحقق من صحته قبل الاستيراد).",
+ans_notify:"زر «تنبيهات المتصفح» يطلب إذن التنبيه، فتظهر تنبيهات المنتهي/القريب عند فتح التطبيق. بصراحة: التطبيق لا يرسل تنبيهات وهو مغلق لأنه لا يعمل بالخلفية.",
 ans_lang:"زر اللغة أعلى الصفحة يبدّل بين العربية (RTL) والإنجليزية (LTR) لكل الواجهة، ويُحفظ اختيارك على جهازك.",
-ans_connect:"لربط ذكاء اصطناعي حقيقي: اضغط زر الربط أسفل هذه المحادثة، وحط رابط خدمة متوافقة مع OpenAI واسم النموذج ومفتاح API الخاص بك. المفتاح يبقى بمتصفحك ويُرسل فقط لتلك الخدمة. بدون مفتاح أبقى خبير هذا المشروع وبياناتك فقط.",
-ans_privacy:"خصوصيتك: كل بيانات المخزون والتسوق والنشاطات محفوظة محلياً على جهازك. لا تُرسل لأي مكان إلا إذا ربطت ذكاءً اصطناعياً بمفتاحك، عندها يُرسل سؤالك وملخص مخزونك للخدمة التي اخترتها أنت فقط.",
+ans_connect:"ما تحتاج أي مفتاح ولا ربط: أنا صابونة AI. أسئلة المشروع ومخزونك أجاوبها هنا مباشرة، والأسئلة العامة تُرسل إلى موقع صابونة AI نفسه وتجاوبك صابونة من هناك. بيانات مشروعك تبقى على جهازك.",
+ans_privacy:"خصوصيتك: كل بيانات المخزون والتسوّق والنشاطات محفوظة محلياً على جهازك وتبقى عليه — بيانات المشروع لا تُرسل لأي مكان. أسئلة المشروع تُجاب هنا، أما السؤال العام فيُرسل مع آخر محادثتنا القصيرة إلى موقع صابونة AI نفسه ليجاوبك، بدون إرسال بيانات مشروعك.",
 live_count:(n,f,z,p)=>`عندك ${n} صنف مخزّن حالياً: ${f} بالثلاجة، ${z} بالمجمّدة، ${p} بالمخزن.`,
 live_empty:"مخزونك فارغ حالياً — أضف أول صنف من النموذج أو من الإضافة السريعة.",
 live_soonest:(name,days,expired)=>`الأقرب انتهاءً هو «${name}» — ${days}.`+(expired?` وانتبه: ${expired} منتهٍ فعلاً.`:""),
@@ -569,7 +542,7 @@ live_shop:(n,list)=>n>0?`بقائمة التسوّق ${n} صنف بانتظار 
 live_loc:(loc,n)=>`عندك ${n} صنف في ${loc}.`,
 live_history:(c,w)=>`سجلّك: استهلكت ${c} صنفاً، وتلف ${w} صنفاً.`,
 presets:[["حليب","fridge","dairy",7],["بيض","fridge","dairy",21],["دجاج نيّ","fridge","meat",2],["خبز","pantry","bakery",4],["لبن/زبادي","fridge","dairy",10],["جبن","fridge","dairy",21],["خضار ورقية","fridge","veg",5],["بازلاء مجمّدة","freezer","frozen",180],["أرز","pantry","dry",365],["معلبات","pantry","dry",540]]},
-en:{dir:"ltr",langBtn:"العربية",title:"Fridge & Pantry Radar",subtitle:"Track your fridge, freezer and pantry, see what expires soon before it spoils — plus a shopping list so you never buy what you already own.",credit:"Programmer Mortada · المبرمج مرتضى",
+en:{dir:"ltr",langBtn:"العربية",title:"Fridge & Pantry Radar",subtitle:"Track your fridge, freezer and pantry, see what expires soon before it spoils — plus a shopping list so you never buy what you already own.",credit:"Developer Mortada · المطور مرتضى",
 statsLabel:"Inventory statistics",shopLabel:"Shopping item",stTotal:"items stored",stSoon:"expire within 3 days",stExpired:"already expired",stRisk:"value at risk (soon/expired)",
 dashTitle:"Dashboard",dashSub:"Real indicators computed from your inventory and history — updated instantly with every add or consumption.",
 stWaste:"waste rate",stShop:"waiting to buy",chartLoc:"By location",chartStatus:"By status",chartWaste:"Waste vs consumed",wasteLbl:"waste",
@@ -588,7 +561,7 @@ save:"Add to inventory",saveEdit:"Save changes",cancel:"Cancel edit",
 shopping:"Shopping list",shopPh:"What do you need to buy?",shopAddBtn:"Add",shopEmpty:"The list is empty. Add above, or use the “To shop” button on any stored item.",
 copyList:"Copy list",clearDone:"Clear done",copied:"Shopping list copied ✅",copyFail:"Automatic copy failed — select and copy manually.",
 dataTitle:"Your data & history",exportJson:"Export JSON",exportCsv:"Export CSV",importJson:"Import JSON",notify:"Browser alerts",
-dataHint:"All your data stays on this device only (localStorage) — no account, no server. Alerts appear when you open the app if you allow them; this app cannot notify you while closed.",
+dataHint:"All your data stays on this device only (localStorage) — no account, and project data is never sent to any server. Alerts appear when you open the app if you allow them; this app cannot notify you while closed.",
 inventory:"Inventory — soonest expiry first",search:"Search by name",status:"Status",sort:"Sort",
 all:"All",loc_fridge:"🧊 Fridge",loc_freezer:"❄️ Freezer",loc_pantry:"🗄️ Pantry",
 locShort_fridge:"Fridge",locShort_freezer:"Freezer",locShort_pantry:"Pantry",
@@ -607,22 +580,17 @@ confirmDelete:n=>`Delete “${n}” permanently?`,confirmClear:"Clear completed 
 history:(c,w,r)=>`History: ${c} consumed, ${w} wasted — waste rate ${r}%.`,
 notifyOn:"Alerts enabled — they appear when you open the app.",notifyOff:"Alerts are off or were blocked by the browser.",notifyTitle:"Fridge & Pantry Radar",
 footerNote:"Your data stays on your device. Always check the product label — dates here are the ones you entered.",
-asstTitle:"Sabouna AI",asstSub:"Fridge & Pantry Radar assistant · Programmer Mortada",asstOpen:"Open the Sabouna AI assistant",asstClose:"Close assistant",
-asstPh:"Ask about the project or your inventory…",asstSend:"Send",
-asstHello:"Hi! I'm Sabouna AI 🔴 I know everything about this project and can answer questions about your real current inventory — try a suggested question or type your own.",
-asstLimitsOff:"Without an AI key: I answer about this project and your current data only, and I don't know general questions outside the project.",
-asstLimitsOn:m=>`Connected to a real AI (model: ${m}) with your own key — questions outside the project are sent to it.`,
-asstConnect:"🔌 Connect a real AI with your key",asstBaseUrl:"Service URL (OpenAI-compatible)",asstModel:"Model",asstKey:"Your API key",
-asstKeyPh:"Paste your key here — it stays on your device only",
-asstKeyNote:"Your key is stored only in your browser (localStorage) and sent only to the AI service you choose, together with your question and an inventory summary. No ready-made key exists inside this app.",
-asstSaveKey:"Save connection",asstClearKey:"Delete key",asstKeySaved:"AI connection saved ✅",asstKeyCleared:"Key deleted from your device",
-asstKeyErr:"Enter a service URL starting with https://, a model name, and a key.",asstAiError:"Could not reach the AI service — check the URL, model, key and your connection, then try again.",
-asstFallback:"That's outside my knowledge of this project and your data, so I won't guess. Ask me about the app's features or your current inventory, or connect a real AI with your own key using the button below the chat to answer general questions.",
+asstTitle:"Sabouna AI",asstSub:"Fridge & Pantry Radar assistant · Developer Mortada",asstOpen:"Open the Sabouna AI assistant",asstClose:"Close assistant",
+asstPh:"Ask about the project, your inventory, or anything general…",asstSend:"Send",
+asstHello:"Hi! I'm Sabouna AI 🔴 I know everything about this project and answer about your real current inventory right here, and general questions are answered from the Sabouna AI site itself — try a suggested question or type your own.",
+asstLimits:"Project and inventory questions are answered right here; general questions are answered by Sabouna AI from the Sabouna site itself — no key needed. Your project data stays on your device.",
+asstThinking:"Sabouna is thinking…",
+asstUnavailable:"Sabouna is unavailable right now — please try again shortly.",
 asstChips:["What is this project?","How many items do I have?","What's expiring soon?","What's expired?","Waste rate?","Shopping list?","How do I add an item?"],
 ans_greet:"Hello! Ask me about the project, or about your current inventory, e.g. how many items do I have? What's expiring soon?",
-ans_identity:"I'm Sabouna AI, the Fridge & Pantry Radar assistant. I know the project's features and read your real current data to answer about it.",
-ans_maker:"This project's maker and developer is the programmer Mortada (المبرمج مرتضى).",
-ans_about:"This is Fridge & Pantry Radar: it tracks fridge, freezer and pantry food and expiry dates, warns you before food spoils, computes your waste rate from your real history, and includes a shopping list so you never buy what you already own. Your data stays on your device only, with no account or server.",
+ans_identity:"I'm Sabouna AI, the Fridge & Pantry Radar assistant. I know the project's features and read your real current data to answer about it here, and general questions are answered from the Sabouna AI site itself.",
+ans_maker:"This project's maker and developer is the programmer Mortada (المطور مرتضى).",
+ans_about:"This is Fridge & Pantry Radar: it tracks fridge, freezer and pantry food and expiry dates, warns you before food spoils, computes your waste rate from your real history, and includes a shopping list so you never buy what you already own. Your data stays on your device only, with no account.",
 ans_add:"To add an item: type its name in the Add form, choose location (fridge/freezer/pantry), category, quantity and unit, set the expiry date from the product label and the price if you like, then tap Add to inventory. Or tap a quick-add chip to fill the form with a typical duration you adjust to the label.",
 ans_dashboard:"The dashboard at the top shows real indicators from your data: total items, expiring within 3 days, already expired, value at risk (prices of soon/expired items), waste rate, and waiting to buy. It also has location distribution bars, status distribution, a waste gauge, a radar that blips on soon/expired items, and your recent activity with timestamps.",
 ans_expiry:"Statuses: Expired (date passed), Expires today, Expiring soon (within 3 days), OK (more than 3 days left), and No date if you entered none. Soonest expiry appears first in the inventory, and the bell shakes when you have expired items.",
@@ -630,11 +598,11 @@ ans_wasteHow:"Waste rate = wasted ÷ (consumed + wasted) × 100, from your real 
 ans_shoppingHow:"Shopping list: type an item and tap Add, or tap To shop next to any stored item. Tick off bought items, copy the list with Copy list before shopping, and remove finished ones with Clear done. The number on the cart icon in the dashboard is how many are waiting to buy.",
 ans_actions:"Next to each item: + and − adjust quantity, Consumed logs it as eaten, Spoiled/thrown logs waste (raising your waste rate), To shop adds it to the shopping list, Edit changes its details, and Delete removes it permanently after confirmation.",
 ans_filter:"Above the inventory: search by name, filter by location or status, and sort by soonest expiry, name, newest, or highest price.",
-ans_data:"Your data is stored on this device only (localStorage) — no account, no server. In the Your data & history card you can export JSON for backup or CSV for spreadsheets, and import JSON exported from this app (it is validated before importing).",
-ans_notify:"The Browser alerts button asks for notification permission, so expired/soon alerts appear when you open the app. Honestly: the app cannot notify you while closed because it has no server.",
+ans_data:"Your data is stored on this device only (localStorage) — no account, and project data is never sent to any server. In the Your data & history card you can export JSON for backup or CSV for spreadsheets, and import JSON exported from this app (it is validated before importing).",
+ans_notify:"The Browser alerts button asks for notification permission, so expired/soon alerts appear when you open the app. Honestly: the app cannot notify you while closed because it does not run in the background.",
 ans_lang:"The language button at the top switches the whole interface between Arabic (RTL) and English (LTR), and your choice is saved on your device.",
-ans_connect:"To connect a real AI: tap the connect button below this chat and enter an OpenAI-compatible service URL, a model name, and your own API key. The key stays in your browser and is sent only to that service. Without a key I remain an expert on this project and your data only.",
-ans_privacy:"Your privacy: all inventory, shopping and activity data is stored locally on your device. Nothing is sent anywhere unless you connect an AI with your key, in which case your question and an inventory summary go only to the service you chose.",
+ans_connect:"You need no key and no connection setup: I am Sabouna AI. Project and inventory questions are answered right here, and general questions are sent to the Sabouna AI site itself, where Sabouna answers them. Your project data stays on your device.",
+ans_privacy:"Your privacy: all inventory, shopping and activity data is stored locally on your device and stays there — project data is never sent anywhere. Project questions are answered here; a general question is sent, with our recent short chat history, to the Sabouna AI site itself so Sabouna can answer it, without sending your project data.",
 live_count:(n,f,z,p)=>`You currently have ${n} stored item(s): ${f} in the fridge, ${z} in the freezer, ${p} in the pantry.`,
 live_empty:"Your inventory is currently empty — add your first item with the form or a quick-add chip.",
 live_soonest:(name,days,expired)=>`The soonest to expire is “${name}” — ${days}.`+(expired?` Note: ${expired} already expired.`:""),
@@ -945,7 +913,10 @@ $("notifyBtn").onclick=async()=>{
   if(p==="granted")maybeNotify();
 };
 /* ================= Sabouna AI assistant ================= */
-const AI_KEY=KEY+"-ai";
+/* Project/data questions are answered locally below. General questions go to
+   the Sabouna AI site itself — no key is ever asked for or stored. */
+const SABOUNA_ENDPOINT="https://sabouna-ai-production.up.railway.app/api/assistant/chat";
+const SABOUNA_PROJECT="رادار الثلاجة والمخزن | Fridge & Pantry Radar";
 function fmtNumL(n,lng){return Number(n).toLocaleString(lng==="ar"?"ar-IQ":"en-US",{maximumFractionDigits:2});}
 /* pupil offset: direction toward pointer, magnitude grows with distance, clamped inside the eye */
 function gazeOffset(dx,dy,max){
@@ -954,7 +925,6 @@ function gazeOffset(dx,dy,max){
   const mag=Math.min(max,dist/120*max);
   return{x:dx/dist*mag,y:dy/dist*mag};
 }
-function aiConfig(){try{const c=JSON.parse(localStorage.getItem(AI_KEY));if(c&&c.baseUrl&&c.model&&c.key)return c;}catch(e){}return null;}
 /* Real knowledge base + live-state answers. Returns null when it honestly doesn't know. */
 function answerQuestion(rawQ,lng){
   lng=lng||lang;const L=I18N[lng],q=String(rawQ||"").toLowerCase().trim();
@@ -1008,33 +978,32 @@ function answerQuestion(rawQ,lng){
   if(has(/تصدير|استيراد|export|import|csv|json|نسخ احتياطي|backup/))return L.ans_data;
   if(has(/تنبيه|اشعار|إشعار|notif|alert/))return L.ans_notify;
   if(has(/لغة|language|english|عربي/))return L.ans_lang;
-  if(has(/مفتاح|\bapi\b|ذكاء اصطناعي|connect.*\bai\b|real ai|ربط/))return L.ans_connect;
+  if(has(/مفتاح|\bapi\b|ربط.*(ذكاء|ai)|connect.*\bai\b|real ai|no key|بدون مفتاح/))return L.ans_connect;
   if(has(/خصوصية|بياناتي|privacy|my data|localstorage/))return L.ans_privacy;
   return null;
 }
-async function askRealAI(q){
-  const cfg=aiConfig();if(!cfg)return null;
-  const d=computeDashboard(state.items,state.history,state.shopping);
-  const summary={total:d.total,byLocation:d.byLoc,byStatus:d.byStatus,expiringSoon:d.soon,expired:d.expired,
-    valueAtRisk:d.risk,wasteRate:d.hasHistory?d.wasteRate:null,consumed:d.consumed,wasted:d.wasted,
-    shoppingPending:state.shopping.filter(s=>!s.done).map(s=>s.name),
-    items:state.items.map(it=>({name:it.name,loc:it.loc,expiry:it.expiry||null,status:statusOf(it)}))};
+/* General questions: answered by Sabouna AI on the Sabouna site itself.
+   Only the question and recent chat turns are sent — never project data.
+   Throws with a user-facing message: the server's {error} when it sends one,
+   otherwise an honest unavailable note. Never fabricates an answer. */
+async function askSabouna(q,history){
   const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),30000);
+  let res;
   try{
-    const res=await fetch(cfg.baseUrl.replace(/\/+$/,"")+"/chat/completions",{
+    res=await fetch(SABOUNA_ENDPOINT,{
       method:"POST",signal:ctrl.signal,
-      headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key},
-      body:JSON.stringify({model:cfg.model,messages:[
-        {role:"system",content:"You are Sabouna AI, assistant inside the Fridge & Pantry Radar app by programmer Mortada. Answer helpfully and briefly in the user's language. Live inventory summary (real user data): "+JSON.stringify(summary)},
-        {role:"user",content:q}]})});
-    if(!res.ok)throw new Error("http "+res.status);
-    const data=await res.json();
-    const text=data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
-    if(!text)throw new Error("empty");
-    return String(text).trim();
-  }finally{clearTimeout(timer);}
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({message:q,project:SABOUNA_PROJECT,lang:lang==="en"?"en":"ar",
+        history:(history||[]).slice(-10).map(h=>({role:h.role,content:h.content}))})});
+  }catch(e){throw new Error(t().asstUnavailable);}
+  finally{clearTimeout(timer);}
+  let data=null;try{data=await res.json();}catch(e){}
+  if(!res.ok)throw new Error(data&&data.error?String(data.error):t().asstUnavailable);
+  const reply=data&&data.reply?String(data.reply).trim():"";
+  if(!reply)throw new Error(data&&data.error?String(data.error):t().asstUnavailable);
+  return reply;
 }
-let sabOpen=false,sabLang=null;
+let sabOpen=false,sabLang=null,sabHistory=[];
 function sabAddMsg(text,who){
   const div=document.createElement("div");div.className="sab-msg "+who;div.textContent=text;
   $("sabMsgs").appendChild(div);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return div;
@@ -1044,28 +1013,28 @@ function renderAssistant(){
   $("sabClose").setAttribute("aria-label",t().asstClose);
   $("sabPanel").setAttribute("aria-label",t().asstTitle);
   $("sabInput").placeholder=t().asstPh;$("sabSend").textContent=t().asstSend;
-  $("sabConnectBtn").textContent=t().asstConnect;
-  $("aiSave").textContent=t().asstSaveKey;$("aiClear").textContent=t().asstClearKey;
-  $("aiKey").placeholder=t().asstKeyPh;
-  const cfg=aiConfig();
-  $("sabLimits").textContent=cfg?t().asstLimitsOn(cfg.model):t().asstLimitsOff;
-  if(cfg&&document.activeElement!==$("aiKey")){$("aiBase").value=cfg.baseUrl;$("aiModel").value=cfg.model;}
+  $("sabLimits").textContent=t().asstLimits;
   $("sabChips").innerHTML=t().asstChips.map(c=>`<button type="button" class="sab-chip">${esc(c)}</button>`).join("");
   $("sabChips").querySelectorAll(".sab-chip").forEach((b,i)=>b.onclick=()=>sabAsk(t().asstChips[i]));
-  if(sabLang!==lang){sabLang=lang;$("sabMsgs").innerHTML="";sabAddMsg(t().asstHello,"bot");}
+  if(sabLang!==lang){sabLang=lang;sabHistory=[];$("sabMsgs").innerHTML="";sabAddMsg(t().asstHello,"bot");}
 }
 async function sabAsk(q){
   q=String(q||"").trim();if(!q)return;
   sabAddMsg(q,"user");
+  const prior=sabHistory.slice(-10);
+  sabHistory.push({role:"user",content:q});
   const local=answerQuestion(q);
-  if(local!==null){sabAddMsg(local,"bot");return;}
-  if(aiConfig()){
-    const typing=document.createElement("div");typing.className="sab-msg bot typing";typing.innerHTML="<i></i><i></i><i></i>";
-    $("sabMsgs").appendChild(typing);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
-    try{sabAddMsg(await askRealAI(q),"bot");}
-    catch(e){sabAddMsg(t().asstAiError,"bot");}
-    typing.remove();
-  }else sabAddMsg(t().asstFallback,"bot");
+  if(local!==null){sabAddMsg(local,"bot");sabHistory.push({role:"assistant",content:local});return;}
+  const typing=document.createElement("div");typing.className="sab-msg bot typing";
+  typing.setAttribute("aria-label",t().asstThinking);typing.innerHTML="<i></i><i></i><i></i>";
+  $("sabMsgs").appendChild(typing);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;
+  try{
+    const reply=await askSabouna(q,prior);
+    sabAddMsg(reply,"bot");sabHistory.push({role:"assistant",content:reply});
+  }catch(e){
+    const msg=e&&e.message?e.message:t().asstUnavailable;
+    sabAddMsg(msg,"bot");sabHistory.push({role:"assistant",content:msg});
+  }finally{typing.remove();}
 }
 function sabToggle(open){
   sabOpen=open===undefined?!sabOpen:open;
@@ -1077,14 +1046,6 @@ $("sabBall").onclick=()=>sabToggle();
 $("sabClose").onclick=()=>sabToggle(false);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sabOpen)sabToggle(false);});
 $("sabForm").addEventListener("submit",e=>{e.preventDefault();const v=$("sabInput").value;$("sabInput").value="";sabAsk(v);});
-$("sabConnectBtn").onclick=()=>$("sabSettings").classList.toggle("open");
-$("aiSave").onclick=()=>{
-  const baseUrl=$("aiBase").value.trim(),model=$("aiModel").value.trim(),key=$("aiKey").value.trim();
-  if(!(/^https:\/\//.test(baseUrl)||/^http:\/\/(localhost|127\.0\.0\.1)/.test(baseUrl))||!model||!key){toast(t().asstKeyErr);return;}
-  localStorage.setItem(AI_KEY,JSON.stringify({baseUrl,model,key}));
-  $("aiKey").value="";renderAssistant();toast(t().asstKeySaved);
-};
-$("aiClear").onclick=()=>{localStorage.removeItem(AI_KEY);$("aiKey").value="";renderAssistant();toast(t().asstKeyCleared);};
 /* eyes really follow pointer / touch, clamped inside the eyes */
 function sabGaze(clientX,clientY){
   if(reducedMotion())return;
@@ -1097,7 +1058,7 @@ window.addEventListener("pointermove",e=>sabGaze(e.clientX,e.clientY),{passive:t
 window.addEventListener("touchmove",e=>{if(e.touches&&e.touches[0])sabGaze(e.touches[0].clientX,e.touches[0].clientY);},{passive:true});
 applyLang();maybeNotify();
 window.__APP__={daysLeft,statusOf,computeStats,computeDashboard,validateImport,I18N,LOCS,CATS,UNITS,getState:()=>state,
-  assistant:{answerQuestion,gazeOffset,aiConfig}};
+  assistant:{answerQuestion,gazeOffset,askSabouna,sabAsk,SABOUNA_ENDPOINT,SABOUNA_PROJECT,getHistory:()=>sabHistory.slice()}};
 </script>
 </body>
 </html>
